@@ -1,0 +1,1039 @@
+diff --git a/crates/cockpit-core/src/modules/config.rs b/crates/cockpit-core/src/modules/config.rs
+index 38038c4..19c438e 100644
+--- a/crates/cockpit-core/src/modules/config.rs
++++ b/crates/cockpit-core/src/modules/config.rs
+@@ -518,7 +518,7 @@ fn default_global_proxy_no_proxy() -> String {
+     "127.0.0.1,localhost,::1".to_string()
+ }
+ fn default_language() -> String {
+-    "zh-cn".to_string()
++    "vi".to_string()
+ }
+ fn default_default_terminal() -> String {
+     "system".to_string()
+diff --git a/scripts/tauri.cjs b/scripts/tauri.cjs
+index 7c146b9..522ed47 100644
+--- a/scripts/tauri.cjs
++++ b/scripts/tauri.cjs
+@@ -83,6 +83,10 @@ function runTauriDirect() {
+ if (!windows || process.env.CI || process.env.COCKPIT_TAURI_VCVARS_READY) runTauriDirect();
+ 
+ const vcvarsCandidates = [
++  'C:\\Program Files\\Microsoft Visual Studio\\18\\Enterprise\\VC\\Auxiliary\\Build\\vcvars64.bat',
++  'C:\\Program Files\\Microsoft Visual Studio\\18\\Professional\\VC\\Auxiliary\\Build\\vcvars64.bat',
++  'C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Auxiliary\\Build\\vcvars64.bat',
++  'C:\\Program Files (x86)\\Microsoft Visual Studio\\18\\BuildTools\\VC\\Auxiliary\\Build\\vcvars64.bat',
+   'C:\\Program Files\\Microsoft Visual Studio\\2022\\Professional\\VC\\Auxiliary\\Build\\vcvars64.bat',
+   'C:\\Program Files\\Microsoft Visual Studio\\2022\\Enterprise\\VC\\Auxiliary\\Build\\vcvars64.bat',
+   'C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\VC\\Auxiliary\\Build\\vcvars64.bat',
+diff --git a/src-tauri/src/modules/config.rs b/src-tauri/src/modules/config.rs
+index 9dcd0c8..47cac93 100644
+--- a/src-tauri/src/modules/config.rs
++++ b/src-tauri/src/modules/config.rs
+@@ -851,7 +851,7 @@ fn default_diagnostics_error_reporting_debug() -> bool {
+     false
+ }
+ fn default_language() -> String {
+-    "zh-cn".to_string()
++    "vi".to_string()
+ }
+ fn default_default_terminal() -> String {
+     "system".to_string()
+diff --git a/src-tauri/src/modules/tray_i18n.rs b/src-tauri/src/modules/tray_i18n.rs
+index c50f8a7..88dd4e5 100644
+--- a/src-tauri/src/modules/tray_i18n.rs
++++ b/src-tauri/src/modules/tray_i18n.rs
+@@ -184,6 +184,56 @@ fn get_text(key: &str, lang: &str) -> String {
+         ("more_platforms", "ru") => "Другие платформы".to_string(),
+         ("no_platform_selected", "ru") => "Платформы для трея не выбраны".to_string(),
+ 
++        // Tiếng Việt
++        ("show_window", "vi" | "vi-vn" | "vi-VN") => "Hiển thị cửa sổ chính".to_string(),
++        ("show_floating_card", "vi" | "vi-vn" | "vi-VN") => "Hiển thị thẻ nổi".to_string(),
++        ("refresh_quota", "vi" | "vi-vn" | "vi-VN") => "🔄 Làm mới hạn mức".to_string(),
++        ("settings", "vi" | "vi-vn" | "vi-VN") => "⚙️ Cài đặt...".to_string(),
++        ("quit", "vi" | "vi-vn" | "vi-VN") => "❌ Thoát".to_string(),
++        ("not_logged_in", "vi" | "vi-vn" | "vi-VN") => "Chưa đăng nhập".to_string(),
++        ("loading", "vi" | "vi-vn" | "vi-VN") => "Đang tải...".to_string(),
++        ("reset", "vi" | "vi-vn" | "vi-VN") => "Đặt lại".to_string(),
++        ("reset_done", "vi" | "vi-vn" | "vi-VN") => "Đã đặt lại".to_string(),
++        ("reset_unknown", "vi" | "vi-vn" | "vi-VN") => "Chưa rõ thời gian đặt lại".to_string(),
++        ("left", "vi" | "vi-vn" | "vi-VN") => "còn lại".to_string(),
++        ("usage_status", "vi" | "vi-vn" | "vi-VN") => "Trạng thái sử dụng".to_string(),
++        ("plan", "vi" | "vi-vn" | "vi-VN") => "Gói".to_string(),
++        ("claude_current_session", "vi" | "vi-vn" | "vi-VN") => "Phiên hiện tại".to_string(),
++        ("claude_current_week_all_models", "vi" | "vi-vn" | "vi-VN") => {
++            "Tuần hiện tại (tất cả mô hình)".to_string()
++        }
++        ("token_spend", "vi" | "vi-vn" | "vi-VN") => "Chi tiêu Token".to_string(),
++        ("edit_predictions", "vi" | "vi-vn" | "vi-VN") => "Dự đoán chỉnh sửa".to_string(),
++        ("overdue_field", "vi" | "vi-vn" | "vi-VN") => "Quá hạn thanh toán".to_string(),
++        ("overdue_yes", "vi" | "vi-vn" | "vi-VN") => "Có".to_string(),
++        ("overdue_no", "vi" | "vi-vn" | "vi-VN") => "Không".to_string(),
++        ("status_normal_short", "vi" | "vi-vn" | "vi-VN") => "Bình thường".to_string(),
++        ("included", "vi" | "vi-vn" | "vi-VN") => "Bao gồm".to_string(),
++        ("ghcp_inline", "vi" | "vi-vn" | "vi-VN") => "Inline".to_string(),
++        ("ghcp_chat", "vi" | "vi-vn" | "vi-VN") => "Chat".to_string(),
++        ("ghcp_premium", "vi" | "vi-vn" | "vi-VN") => "Premium".to_string(),
++        ("windsurf_daily_quota_usage", "vi" | "vi-vn" | "vi-VN") => {
++            "Hạn mức sử dụng ngày".to_string()
++        }
++        ("windsurf_weekly_quota_usage", "vi" | "vi-vn" | "vi-VN") => {
++            "Hạn mức sử dụng tuần".to_string()
++        }
++        ("windsurf_extra_usage_balance", "vi" | "vi-vn" | "vi-VN") => {
++            "Số dư sử dụng bổ sung".to_string()
++        }
++        ("windsurf_credits_left", "vi" | "vi-vn" | "vi-VN") => "Tín dụng còn lại".to_string(),
++        ("windsurf_prompt_credits_left", "vi" | "vi-vn" | "vi-VN") => {
++            "Tín dụng Prompt còn lại".to_string()
++        }
++        ("windsurf_addon_credits_available", "vi" | "vi-vn" | "vi-VN") => {
++            "Tín dụng bổ sung khả dụng".to_string()
++        }
++        ("subscription_reset", "vi" | "vi-vn" | "vi-VN") => "Đặt lại gói đăng ký".to_string(),
++        ("more_platforms", "vi" | "vi-vn" | "vi-VN") => "Thêm nền tảng".to_string(),
++        ("no_platform_selected", "vi" | "vi-vn" | "vi-VN") => {
++            "Chưa chọn nền tảng hiển thị trên khay".to_string()
++        }
++
+         // 默认英文
+         ("show_window", _) => "Show Window".to_string(),
+         ("show_floating_card", _) => "Show Floating Card".to_string(),
+diff --git a/src/components/CodexLocalAccessModal.css b/src/components/CodexLocalAccessModal.css
+index 6cff47c..c6c19f0 100644
+--- a/src/components/CodexLocalAccessModal.css
++++ b/src/components/CodexLocalAccessModal.css
+@@ -2070,7 +2070,8 @@
+ }
+ 
+ .codex-local-access-modal .codex-local-access-address-select {
+-  width: 58px;
++  width: auto;
++  min-width: 72px;
+   letter-spacing: 0;
+   text-transform: none;
+ }
+diff --git a/src/components/MfaVaultManager.tsx b/src/components/MfaVaultManager.tsx
+index de5a7f5..5f97c2c 100644
+--- a/src/components/MfaVaultManager.tsx
++++ b/src/components/MfaVaultManager.tsx
+@@ -1104,7 +1104,7 @@ export function MfaVaultManager() {
+           </div>
+           <p className="mfa-migration-summary">{t(qrExportScope === 'selected'
+             ? 'mfaVault.migrationSelectedSummary' : 'mfaVault.migrationAllSummary', {
+-            count: qrPages.reduce((sum, page) => sum + page.count, 0),
++            count: qrPages.reduce<number>((sum, page) => sum + page.count, 0),
+           })}</p>
+           <p className="mfa-migration-warning">{t('mfaVault.migrationWarning')}</p>
+           <img className="mfa-migration-image" src={qrPages[qrPageIndex].dataUrl}
+diff --git a/src/components/SettingsWebdavSyncSection.tsx b/src/components/SettingsWebdavSyncSection.tsx
+index 7c2ec79..a0ea4e1 100644
+--- a/src/components/SettingsWebdavSyncSection.tsx
++++ b/src/components/SettingsWebdavSyncSection.tsx
+@@ -44,11 +44,19 @@ function getBackupBaseName(fileName: string): string {
+   return fileName.replace(/\.json$|\.zip$/, '');
+ }
+ 
+-function normalizeError(error: unknown): string {
++function normalizeError(
++  error: unknown,
++  t?: (key: string, options?: Record<string, unknown>) => string,
++): string {
+   const msg = String(error).replace(/^Error:\s*/, '');
+-  // 针对坚果云等 WebDAV 服务的祖先目录不存在报错进行友好提示
+   if (msg.includes('AncestorsNotFound') || msg.includes('The ancestors of this location does not found')) {
+-    return `${msg}\n\n提示：检测到祖先目录不存在。如果您使用坚果云 WebDAV，坚果云限制了不能在根目录下直接创建文件夹，请确认您的“远端目录”是否填写正确。例如应填写为已存在的同步文件夹路径，如“我的坚果云/cockpit-tools”；或者先在坚果云网页端创建一个名为“cockpit-tools”的同步文件夹，然后在这里将远端目录填为“cockpit-tools”。`;
++    const hint = t
++      ? t('settings.webdav.errors.ancestorsNotFoundHint', {
++          defaultValue:
++            'Gợi ý: Thư mục cha không tồn tại trên WebDAV. Hãy tạo sẵn thư mục đồng bộ (ví dụ "cockpit-tools") trên máy chủ WebDAV trước, sau đó điền đúng đường dẫn vào mục "Thư mục từ xa".',
++        })
++      : 'Gợi ý: Thư mục cha không tồn tại trên WebDAV. Hãy tạo sẵn thư mục đồng bộ (ví dụ "cockpit-tools") trên máy chủ WebDAV trước, sau đó điền đúng đường dẫn vào mục "Thư mục từ xa".';
++    return `${msg}\n\n${hint}`;
+   }
+   return msg;
+ }
+@@ -528,7 +536,7 @@ export function SettingsWebdavSyncSection() {
+             <div className="row-title">{t('settings.webdav.urlTitle', '服务地址')}</div>
+             <div className="row-desc">{t('settings.webdav.urlDesc', '坚果云默认地址：https://dav.jianguoyun.com/dav/')}</div>
+           </div>
+-          <div className="row-control row-control--grow" style={{ maxWidth: '240px' }}>
++          <div className="row-control row-control--grow" style={{ maxWidth: '340px' }}>
+             <input
+               className="settings-select settings-select--input-mode settings-webdav-input"
+               style={{ width: '100%' }}
+@@ -540,12 +548,12 @@ export function SettingsWebdavSyncSection() {
+         </div>
+ 
+         <div className="settings-webdav-grid-row" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', borderBottom: '1px solid var(--border-light)' }}>
+-          <div className="settings-row" style={{ borderBottom: 'none', paddingRight: '24px' }}>
++          <div className="settings-row" style={{ borderBottom: 'none', paddingRight: '24px', flexDirection: 'column', alignItems: 'stretch', gap: '8px' }}>
+             <div className="row-label" style={{ minWidth: 'auto' }}>
+               <div className="row-title">{t('settings.webdav.usernameTitle', '账号')}</div>
+               <div className="row-desc">{t('settings.webdav.usernameDesc', '坚果云使用账号邮箱。')}</div>
+             </div>
+-            <div className="row-control row-control--grow" style={{ maxWidth: '240px' }}>
++            <div className="row-control row-control--grow" style={{ maxWidth: '100%', width: '100%' }}>
+               <input
+                 className="settings-select settings-select--input-mode settings-webdav-input"
+                 style={{ width: '100%' }}
+@@ -556,12 +564,12 @@ export function SettingsWebdavSyncSection() {
+               />
+             </div>
+           </div>
+-          <div className="settings-row" style={{ borderBottom: 'none', paddingLeft: '24px', borderLeft: '1px solid var(--border-light)' }}>
++          <div className="settings-row" style={{ borderBottom: 'none', paddingLeft: '24px', borderLeft: '1px solid var(--border-light)', flexDirection: 'column', alignItems: 'stretch', gap: '8px' }}>
+             <div className="row-label" style={{ minWidth: 'auto' }}>
+               <div className="row-title">{t('settings.webdav.remoteDirTitle', '远端目录')}</div>
+               <div className="row-desc">{t('settings.webdav.remoteDirDesc', '只管理该目录下的 Cockpit 备份文件。')}</div>
+             </div>
+-            <div className="row-control row-control--grow" style={{ maxWidth: '240px' }}>
++            <div className="row-control row-control--grow" style={{ maxWidth: '100%', width: '100%' }}>
+               <input
+                 className="settings-select settings-select--input-mode settings-webdav-input"
+                 style={{ width: '100%' }}
+@@ -574,12 +582,12 @@ export function SettingsWebdavSyncSection() {
+         </div>
+ 
+         <div className="settings-webdav-grid-row" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', borderBottom: '1px solid var(--border-light)' }}>
+-          <div className="settings-row" style={{ borderBottom: 'none', paddingRight: '24px' }}>
++          <div className="settings-row" style={{ borderBottom: 'none', paddingRight: '24px', flexDirection: 'column', alignItems: 'stretch', gap: '8px' }}>
+             <div className="row-label" style={{ minWidth: 'auto' }}>
+               <div className="row-title">{t('settings.webdav.passwordTitle', '应用密码')}</div>
+               <div className="row-desc">{t('settings.webdav.passwordDesc', '保存到本地配置；留空会保留已保存密码。')}</div>
+             </div>
+-            <div className="row-control row-control--grow settings-webdav-password-control" style={{ maxWidth: '240px' }}>
++            <div className="row-control row-control--grow settings-webdav-password-control" style={{ maxWidth: '100%', width: '100%' }}>
+               <input
+                 type="password"
+                 className="settings-select settings-select--input-mode settings-webdav-input"
+@@ -591,12 +599,12 @@ export function SettingsWebdavSyncSection() {
+               />
+             </div>
+           </div>
+-          <div className="settings-row" style={{ borderBottom: 'none', paddingLeft: '24px', borderLeft: '1px solid var(--border-light)' }}>
++          <div className="settings-row" style={{ borderBottom: 'none', paddingLeft: '24px', borderLeft: '1px solid var(--border-light)', flexDirection: 'column', alignItems: 'stretch', gap: '8px' }}>
+             <div className="row-label" style={{ minWidth: 'auto' }}>
+               <div className="row-title">{t('settings.webdav.retentionTitle', '云端保留天数')}</div>
+               <div className="row-desc">{t('settings.webdav.retentionDesc', '云端超过天数的备份会在下次同步时自动清理。')}</div>
+             </div>
+-            <div className="row-control row-control--grow" style={{ maxWidth: '240px' }}>
++            <div className="row-control row-control--grow" style={{ maxWidth: '100%', width: '100%' }}>
+               <div className="settings-inline-input settings-backup-retention-input" style={{ width: '100%' }}>
+                 <input
+                   type="number"
+diff --git a/src/components/codex/CodexModelProviderManagerView.tsx b/src/components/codex/CodexModelProviderManagerView.tsx
+index e1b60c2..05dec48 100644
+--- a/src/components/codex/CodexModelProviderManagerView.tsx
++++ b/src/components/codex/CodexModelProviderManagerView.tsx
+@@ -439,7 +439,7 @@ export function CodexModelProviderManagerView(props: CodexModelProviderManagerVi
+             const oauthBindingLine = `${t(
+               "codex.api.oauthBinding.label",
+               "OAuth 绑定",
+-            )}：${
++            )}: ${
+               resolveBoundOAuthAccount(provider)?.account_name ||
+               resolveBoundOAuthAccount(provider)?.email ||
+               resolveBoundOAuthAccount(provider)?.id ||
+diff --git a/src/i18n/index.ts b/src/i18n/index.ts
+index 723b8c0..8ce3811 100644
+--- a/src/i18n/index.ts
++++ b/src/i18n/index.ts
+@@ -2,6 +2,7 @@ import i18n from 'i18next';
+ import { initReactI18next } from 'react-i18next';
+ import enResources from '../locales/en.json';
+ import zhCnResources from '../locales/zh-CN.json';
++import viResources from '../locales/vi.json';
+ 
+ type LocaleModule = { default: Record<string, unknown> };
+ 
+@@ -49,7 +50,6 @@ const localeLoaders: Record<string, () => Promise<LocaleModule>> = {
+   tr: () => import('../locales/tr.json'),
+   pl: () => import('../locales/pl.json'),
+   cs: () => import('../locales/cs.json'),
+-  vi: () => import('../locales/vi.json'),
+   ar: () => import('../locales/ar.json'),
+   id: () => import('../locales/id.json'),
+ };
+@@ -99,14 +99,18 @@ async function ensureLanguageResources(lang: string): Promise<string> {
+ }
+ 
+ function getSavedLanguage(): string {
++  const defaultLang = typeof document === 'undefined' ? 'en' : 'vi';
+   try {
+-    return resolveSupportedLanguage(localStorage.getItem('app-language') || 'en');
++    return resolveSupportedLanguage(localStorage.getItem('app-language') || defaultLang);
+   } catch {
+-    return 'en';
++    return defaultLang;
+   }
+ }
+ 
+ function getBootstrapLanguage(savedLanguage: string): string {
++  if (savedLanguage === 'vi') {
++    return 'vi';
++  }
+   if (savedLanguage === 'zh-cn') {
+     return 'zh-cn';
+   }
+@@ -125,6 +129,7 @@ function bootstrapI18n(savedLanguage: string): string {
+       resources: {
+         en: { translation: enResources },
+         'zh-cn': { translation: zhCnResources },
++        vi: { translation: viResources },
+       },
+       lng: bootstrapLanguage,
+       fallbackLng: 'en',
+@@ -139,6 +144,7 @@ function bootstrapI18n(savedLanguage: string): string {
+ 
+   loadedLanguages.add('en');
+   loadedLanguages.add('zh-cn');
++  loadedLanguages.add('vi');
+   i18nBootstrapped = true;
+   return bootstrapLanguage;
+ }
+diff --git a/src/locales/vi.json b/src/locales/vi.json
+index ca6268b..a96be07 100644
+--- a/src/locales/vi.json
++++ b/src/locales/vi.json
+@@ -574,16 +574,16 @@
+     "disabled": "Đã tắt",
+     "close": "Đóng",
+     "back": "Quay lại",
+-    "open": "Open​",
+-    "copy": "Copy​",
++    "open": "Mở",
++    "copy": "Sao chép",
+     "copied": "Đã sao chép",
+-    "add": "Add​",
+-    "enable": "Enable​",
+-    "disable": "Disable​",
+-    "none": "None​",
++    "add": "Thêm",
++    "enable": "Bật",
++    "disable": "Tắt",
++    "none": "Không",
+     "detail": "Chi tiết",
+     "editable": "Có thể chỉnh sửa",
+-    "preview": "Preview​",
++    "preview": "Xem trước",
+     "advancedSettings": "Cài đặt nâng cao",
+     "windowsOperation": {
+       "title": "Thao tác Windows chưa hoàn tất",
+@@ -846,7 +846,7 @@
+         "relativeHours": "{{hours}} giờ",
+         "relativeHoursMinutes": "{{hours}} giờ {{minutes}} phút",
+         "relativeMinutes": "{{minutes}} phút",
+-        "relativeWithAbsolute": "{{relative}} ({{absolute}})​"
++        "relativeWithAbsolute": "{{relative}} ({{absolute}})"
+       },
+       "credits": {
+         "leftInline": "còn {{left}}",
+@@ -916,7 +916,7 @@
+       "desc": "Khu vực này được cố định ở góc trên bên phải trên mọi trang, phù hợp cho chiến dịch hoặc quảng cáo thương hiệu.",
+       "action": "Xem chi tiết"
+     },
+-    "appName": "Cockpit Tools​",
++    "appName": "Cockpit Tools",
+     "collapse": "Thu gọn",
+     "confirmDelete": "Xác nhận xóa",
+     "confirmDeleteTag": "Xác nhận xóa thẻ",
+@@ -1056,13 +1056,13 @@
+     },
+     "gemini": "Gemini",
+     "workbuddyAi": "WorkBuddy AI",
+-    "overview": "Antigravity IDE​",
++    "overview": "Antigravity IDE",
+     "accounts": "Quản lý tài khoản",
+-    "wakeup": "Wakeup Tasks​",
++    "wakeup": "Tác vụ đánh thức",
+     "settings": "Cài đặt",
+-    "codex": "Codex​",
+-    "githubCopilot": "GitHub Copilot​",
+-    "windsurf": "Devin​",
++    "codex": "Codex",
++    "githubCopilot": "GitHub Copilot",
++    "windsurf": "Devin",
+     "dashboard": "Bảng điều khiển",
+     "morePlatforms": "Thêm nền tảng",
+     "instances": "Đa Phiên Bản",
+@@ -1072,13 +1072,13 @@
+       "restart": "Khởi động lại",
+       "installing": "Đang cài đặt"
+     },
+-    "codebuddy": "CodeBuddy​",
+-    "qoder": "Qoder​",
+-    "trae": "Trae​",
++    "codebuddy": "CodeBuddy",
++    "qoder": "Qoder",
++    "trae": "Trae",
+     "traeSolo": "TraeWork",
+-    "traeCn": "Trae CN​",
++    "traeCn": "Trae CN",
+     "traeSoloCn": "TraeWork CN",
+-    "codebuddyCn": "CodeBuddy CN​",
++    "codebuddyCn": "CodeBuddy CN",
+     "minimaxcode": "MiniMax Code",
+     "zed": "Nền tảng Zed",
+     "expandSidebar": "Mở rộng thanh bên",
+@@ -1476,7 +1476,7 @@
+       "force": {
+         "title": "Khởi động lại bắt buộc",
+         "principle": "Xác định các tiến trình qua --user-data-dir và buộc đóng chúng (SIGKILL / taskkill /F), sau đó bắt đầu phiên bản đích.",
+-        "commandMac": "macOS/Linux: pkill -9 -f \"--user-data-dir <dir>\"​",
++        "commandMac": "macOS/Linux: pkill -9 -f \"--user-data-dir <dir>\"",
+         "commandWin": "Windows: taskkill /F /PID <pid> (khớp với --user-data-dir)",
+         "pros": "Có thể khởi động lại chính xác một phiên bản duy nhất.",
+         "cons": "Có thể gây ra cảnh báo \"đóng bất ngờ\", rủi ro mất dữ liệu chưa lưu."
+@@ -2003,12 +2003,12 @@
+       "proxyUrlRequired": "Không được để trống URL proxy khi bật proxy toàn cục."
+     },
+     "about": {
+-      "appName": "Cockpit Tools​",
++      "appName": "Cockpit Tools",
+       "slogan": "Giải pháp quản lý tài khoản chuyên nghiệp",
+       "author": "Tác giả chính",
+       "wechat": "Tài khoản WeChat chính thức",
+       "github": "Kho lưu trữ mã nguồn",
+-      "alipay": "Alipay​",
++      "alipay": "Alipay",
+       "wechatpay": "WeChat trả tiền",
+       "sponsor": "Tài trợ dự án",
+       "sponsorDesc": "Hỗ trợ phát triển",
+@@ -2249,11 +2249,11 @@
+       "errors": {
+         "notEnabled": "Hãy bật đồng bộ hóa WebDAV trước"
+       },
+-      "retentionTitle": "Remote Retention Days",
+-      "retentionDesc": "Backups older than this on the cloud will be removed during the next sync.",
+-      "retentionUnit": "days",
+-      "collapseAll": "Collapse remote backups",
+-      "expandAll": "Expand all remote backups ({{count}} more)"
++      "retentionTitle": "Số ngày lưu trên máy chủ",
++      "retentionDesc": "Các bản sao lưu cũ hơn mốc này trên đám mây sẽ bị xóa ở lần đồng bộ tiếp theo.",
++      "retentionUnit": "ngày",
++      "collapseAll": "Thu gọn bản sao lưu từ xa",
++      "expandAll": "Mở rộng tất cả bản sao lưu từ xa (thêm {{count}})"
+     },
+     "keysVault": {
+       "title": "OpenRouter / OpenCode Key",
+@@ -2467,15 +2467,15 @@
+       "authInvalid": "Thông tin xác thực không hợp lệ",
+       "refreshFailed": "Làm mới không thành công",
+       "normal": "Bình thường",
+-      "forbidden": "403​",
++      "forbidden": "403",
+       "forbidden_tooltip": "API trả về 403 Forbidden, tài khoản không có quyền sử dụng Gemini Code Assist",
+       "forbidden_msg": "Tài khoản không có quyền, đã bỏ qua tự động làm mới",
+       "needsReauth": "Cần xác minh web",
+       "needsReauthTooltip": "Google yêu cầu xác minh bảo mật web để tiếp tục"
+     },
+     "tier": {
+-      "pro": "PRO​",
+-      "ultra": "ULTRA​"
++      "pro": "PRO",
++      "ultra": "ULTRA"
+     },
+     "credits": {
+       "label": "Tín dụng AI"
+@@ -2877,7 +2877,7 @@
+     "bindFailed": "Liên kết thất bại: {{error}}",
+     "jsonRequired": "Vui lòng nhập hoặc dán nội dung JSON",
+     "example": "Ví dụ",
+-    "actionRunning": "{{action}}...​",
++    "actionRunning": "{{action}}...",
+     "actionSuccess": "{{action}} thành công",
+     "actionFailed": "{{action}} thất bại: {{error}}",
+     "refreshFailed": "Làm mới thất bại"
+@@ -2962,21 +2962,21 @@
+     },
+     "format": {
+       "noReply": "(Không có phản hồi)",
+-      "durationMs": "{{ms}}ms​",
++      "durationMs": "{{ms}}ms",
+       "tokens": "mã thông báo={{prompt}}+{{completion}}={{total}}",
+-      "traceId": "traceId={{traceId}}​",
+-      "detailJoiner": ", ​",
+-      "message": "[[{{model}}]]: {{reply}}{{suffix}}​",
+-      "none": "--​",
++      "traceId": "traceId={{traceId}}",
++      "detailJoiner": ", ",
++      "message": "[[{{model}}]]: {{reply}}{{suffix}}",
++      "none": "--",
+       "today": "Hôm nay {{time}}",
+       "tomorrow": "Ngày mai {{time}}",
+-      "weekdayWithTime": "{{day}} {{time}}​",
++      "weekdayWithTime": "{{day}} {{time}}",
+       "notSelected": "Chưa chọn",
+-      "joiner": ", ​",
++      "joiner": ", ",
+       "moreItems": "{{items}} ({{total}} mục)",
+       "quotaReset": "Tự động đánh thức khi đặt lại hạn mức",
+       "quotaResetCooldown": "Đặt lại hạn mức · chờ tối thiểu {{minutes}} phút",
+-      "crontab": "Crontab: {{expr}}​",
++      "crontab": "Crontab: {{expr}}",
+       "daily": "Hàng ngày {{times}}{{suffix}}",
+       "weekly": "Hàng tuần {{days}} {{times}}{{suffix}}",
+       "interval": "Mỗi {{hours}} giờ ({{start}}-{{end}})",
+@@ -3050,7 +3050,7 @@
+       "triggerMode": "Chế độ kích hoạt",
+       "triggerModeHint": "1. Lịch trình: kích hoạt vào các thời điểm đã thiết lập.\n2. Crontab: định nghĩa bằng biểu thức.\n3. Đặt lại hạn mức: kích hoạt một lần khi hạn mức đầy.",
+       "modeScheduled": "📅 Lịch trình",
+-      "modeCrontab": "🧩 Crontab​",
++      "modeCrontab": "🧩 Crontab",
+       "modeQuotaReset": "🔄 Đặt lại hạn mức",
+       "transportMode": "Cách đánh thức",
+       "transportLanguageServer": "Máy chủ ngôn ngữ",
+@@ -3416,7 +3416,7 @@
+       "manage": "Quản lý mô hình",
+       "disabledDescription": "Mặc định tắt. Mô hình, thứ tự và mức suy luận tuân theo danh mục chính thức.",
+       "enabledDescription": "Phiên bản chạy này dùng danh sách mô hình đã lưu. Các mô hình chính thức mới được tự động thêm khi dùng trực tiếp tài khoản ChatGPT.",
+-      "routingManagedHint": "Định tuyến hỗn hợp chỉ tạm dùng danh mục mô hình này khi instance đang chạy và tự khôi phục sau khi dừng. Công tắc ở đây không thay đổi.",
++      "routingManagedHint": "Định tuyến hỗn hợp chỉ tạm dùng danh mục mô hình này khi phiên bản đang chạy và tự khôi phục sau khi dừng. Công tắc ở đây không thay đổi.",
+       "enableConfirmTitle": "Bật quản lý mô hình?",
+       "enableConfirmDescription": "Codex sẽ dùng danh sách mô hình bạn thiết lập tại đây. Bạn có thể thêm, xóa và điều chỉnh mô hình.",
+       "enableConfirmAction": "Bật và cấu hình"
+@@ -3532,7 +3532,7 @@
+         },
+         "force": {
+           "principle": "Xác định các tiến trình qua CODEX_HOME và buộc đóng chúng (SIGKILL / taskkill /F), sau đó bắt đầu phiên bản đích.",
+-          "commandMac": "macOS: pkill -9 -f \"CODEX_HOME=<dir>\"​",
++          "commandMac": "macOS: pkill -9 -f \"CODEX_HOME=<dir>\"",
+           "commandWin": "Windows: taskkill /F /PID <pid> (khớp với CODEX_HOME)"
+         }
+       }
+@@ -3561,7 +3561,7 @@
+       "oauthBindingApiServiceHint": "Liên kết OAuth của dịch vụ API được quản lý trong “Dịch vụ API → Cài đặt”; ở đây chỉ hiển thị trạng thái lối vào.",
+       "oauthBindingApiServiceManaged": "Do nhóm tài khoản dịch vụ API quản lý",
+       "accessModeGatewayPros": "1: Đổi model ngay trong Codex\n2: Liên kết tài khoản OAuth và dùng các tính năng OAuth như nén từ xa, điều khiển trình duyệt\n3: Cấu hình tài khoản GPT để chuyển tiếp tạo ảnh",
+-      "accessModeGatewayCons": "1: Cần cổng nội bộ của instance, chậm hơn một chút so với kết nối trực tiếp",
++      "accessModeGatewayCons": "1: Cần cổng nội bộ của phiên bản, chậm hơn một chút so với kết nối trực tiếp",
+       "accessModeDirectPros": "1: Không qua cổng, nhanh nhất",
+       "accessModeDirectCons": "1: Không đổi được model trong Codex, không liên kết OAuth và không chuyển tiếp ảnh",
+       "accessModeCdpPros": "1: Tốc độ như kết nối trực tiếp\n2: Đổi Flash / Pro trong danh sách model chính thức của Codex",
+@@ -3698,7 +3698,7 @@
+     },
+     "exportFormat": {
+       "label": "Định dạng xuất",
+-      "cockpitTools": "Cockpit Tools​",
++      "cockpitTools": "Cockpit Tools",
+       "authJson": "auth.json chính thức",
+       "sub2api": "Định dạng sub2api",
+       "cpa": "Định dạng cpa",
+@@ -3846,7 +3846,7 @@
+         "accountRequests": "{{count}} yêu cầu",
+         "accountTokens": "{{count}} token",
+         "accountResult": "Thành công {{success}} / Thất bại {{failed}}",
+-        "accountTokensCompact": "{{value}}​",
++        "accountTokensCompact": "{{value}}",
+         "images": "Yêu cầu ảnh",
+         "imagesDetail": "Tạo {{generate}} / Sửa {{edit}} / Quyền {{blocked}}",
+         "estimatedCost": "Giá trị ước tính",
+@@ -3947,7 +3947,7 @@
+         "average": "TB {{value}}%",
+         "credits": "{{value}} điểm",
+         "title": "Nhóm hạn mức",
+-        "hourlyShort": "5h​",
++        "hourlyShort": "5h",
+         "weeklyShort": "Tuần",
+         "viewFull": "Xem thống kê đầy đủ",
+         "modalTitle": "Nhóm hạn mức dịch vụ API",
+@@ -4259,11 +4259,11 @@
+       "detailTitle": "Chi tiết lỗi"
+     },
+     "plan": {
+-      "free": "FREE​",
+-      "plus": "PLUS​",
+-      "pro": "PRO​",
+-      "team": "TEAM​",
+-      "enterprise": "ENTERPRISE​"
++      "free": "FREE",
++      "plus": "PLUS",
++      "pro": "PRO",
++      "team": "TEAM",
++      "enterprise": "ENTERPRISE"
+     },
+     "list": {
+       "showCodeReviewQuota": "Hiển thị hạn mức Code Review",
+@@ -4277,7 +4277,7 @@
+     "time": {
+       "today": "Hôm nay {{time}}",
+       "tomorrow": "Ngày mai {{time}}",
+-      "dateTime": "{{date}} {{time}}​"
++      "dateTime": "{{date}} {{time}}"
+     },
+     "view": {
+       "compact": "Dạng thu gọn"
+@@ -4790,8 +4790,8 @@
+       },
+       "locationPicker": {
+         "title": "Chọn instance",
+-        "hint": "Phiên này tồn tại trên nhiều instance. Chọn instance để mở vị trí tệp:",
+-        "rolloutHint": "Phiên này tồn tại trên nhiều instance. Chọn instance để mở tệp phiên:",
++        "hint": "Phiên này tồn tại trên nhiều phiên bản. Chọn phiên bản để mở vị trí tệp:",
++        "rolloutHint": "Phiên này tồn tại trên nhiều phiên bản. Chọn phiên bản để mở tệp phiên:",
+         "running": "Đang chạy"
+       }
+     },
+@@ -4947,67 +4947,67 @@
+       },
+       "providers": {
+         "openai_official": {
+-          "name": "OpenAI Official​"
++          "name": "OpenAI chính thức"
+         },
+         "azure_openai": {
+-          "name": "Azure OpenAI​"
++          "name": "Azure OpenAI"
+         },
+         "packycode": {
+-          "name": "PackyCode​"
++          "name": "PackyCode"
+         },
+         "cubence": {
+-          "name": "Cubence​"
++          "name": "Cubence"
+         },
+         "aigocode": {
+-          "name": "AIGoCode​"
++          "name": "AIGoCode"
+         },
+         "rightcode": {
+-          "name": "RightCode​"
++          "name": "RightCode"
+         },
+         "sssaicode": {
+-          "name": "SSSAiCode​"
++          "name": "SSSAiCode"
+         },
+         "micu": {
+-          "name": "Micu​"
++          "name": "Micu"
+         },
+         "x_code_api": {
+-          "name": "X-Code API​"
++          "name": "X-Code API"
+         },
+         "ctok_ai": {
+-          "name": "CTok.ai​"
++          "name": "CTok.ai"
+         },
+         "aihubmix": {
+-          "name": "AiHubMix​"
++          "name": "AiHubMix"
+         },
+         "dmxapi": {
+-          "name": "DMXAPI​"
++          "name": "DMXAPI"
+         },
+         "compshare": {
+-          "name": "Compshare​"
++          "name": "Compshare"
+         },
+         "openrouter": {
+-          "name": "OpenRouter​"
++          "name": "OpenRouter"
+         },
+         "aicodemirror": {
+-          "name": "AICodeMirror​"
++          "name": "AICodeMirror"
+         },
+         "aicoding": {
+-          "name": "AICoding​"
++          "name": "AICoding"
+         },
+         "crazyrouter": {
+-          "name": "CrazyRouter​"
++          "name": "CrazyRouter"
+         },
+         "deepseek": {
+-          "name": "DeepSeek​"
++          "name": "DeepSeek"
+         },
+         "moonshot": {
+-          "name": "Moonshot​"
++          "name": "Moonshot"
+         },
+         "siliconflow": {
+-          "name": "SiliconFlow​"
++          "name": "SiliconFlow"
+         },
+         "cockpit_api": {
+-          "name": "Cockpit Api​"
++          "name": "Cockpit Api"
+         }
+       },
+       "oauthBinding": {
+@@ -5068,7 +5068,7 @@
+         "pickerClear": "Xóa",
+         "protocol": "Giao thức",
+         "accessRoute": "Kết nối",
+-        "gatewayRequired": "Cổng cục bộ của instance",
++        "gatewayRequired": "Cổng cục bộ của phiên bản",
+         "directUpstream": "Kết nối thẳng upstream",
+         "gatewayHint": "Giao thức này cần cổng cục bộ để chuyển đổi; cổng này cũng cho phép đổi mô hình trong Codex và chuyển tiếp ảnh.",
+         "directUpstreamHint": "Tài khoản này truy cập upstream trực tiếp nên không hỗ trợ chuyển tiếp ảnh."
+@@ -5235,7 +5235,7 @@
+         "models": "Endpoint mô hình lỗi",
+         "parse": "Không đọc được phản hồi",
+         "httpStatus": "Trạng thái {{status}}",
+-        "message": "{{title}}: {{detail}}. {{suggestion}}​"
++        "message": "{{title}}: {{detail}}. {{suggestion}}"
+       },
+       "testSuggestion": {
+         "addApiKey": "Hãy thêm API Key cho nhà cung cấp này trước khi kiểm tra.",
+@@ -6207,13 +6207,13 @@
+       "hideRelayQuota": "Ẩn hạn mức relay"
+     },
+     "instanceGateways": {
+-      "entry": "Cổng instance",
+-      "entryCount": "Cổng instance {{count}}",
++      "entry": "Cổng phiên bản",
++      "entryCount": "Cổng phiên bản {{count}}",
+       "issueCount": "{{count}} bất thường",
+-      "title": "Cổng instance",
+-      "subtitle": "Cổng cục bộ khởi động cùng các instance Codex",
++      "title": "Cổng phiên bản",
++      "subtitle": "Cổng cục bộ khởi động cùng các phiên bản Codex",
+       "summary": "Tổng {{total}} · đang chạy {{running}} · bất thường {{issues}}",
+-      "empty": "Không có cổng cấp instance",
++      "empty": "Không có cổng cấp phiên bản",
+       "emptyHint": "Chúng sẽ tự xuất hiện sau khi liên kết tài khoản khóa API theo giao thức Chat hoặc bật định tuyến nhiều mô hình.",
+       "kindProviderGateway": "Cổng nhà cung cấp",
+       "kindMixedModel": "Định tuyến nhiều mô hình",
+@@ -6225,11 +6225,11 @@
+       "fieldAddress": "Địa chỉ cục bộ",
+       "fieldProtocol": "Giao thức",
+       "fieldModels": "Mô hình nguồn",
+-      "loadFailed": "Không tải được cổng instance",
++      "loadFailed": "Không tải được cổng phiên bản",
+       "stop": "Dừng",
+       "restart": "Khởi động lại",
+       "stopConfirmTitle": "Dừng gateway của instance này?",
+-      "stopConfirmDescription": "Dừng gateway định tuyến hỗn hợp cũng sẽ tắt định tuyến hỗn hợp của instance đó (cấu hình kênh vẫn được giữ); các gateway khác có thể chạy lại bằng “Khởi động lại”.",
++      "stopConfirmDescription": "Dừng cổng định tuyến hỗn hợp cũng sẽ tắt định tuyến hỗn hợp của phiên bản đó (cấu hình kênh vẫn được giữ); các cổng khác có thể chạy lại bằng \"Khởi động lại\".",
+       "stopFailed": "Không dừng được gateway: {{error}}",
+       "restartFailed": "Không khởi động lại được gateway: {{error}}"
+     },
+@@ -7435,9 +7435,9 @@
+       "totalAccounts": "Tổng tài khoản"
+     },
+     "panels": {
+-      "antigravity": "Antigravity IDE​",
+-      "codex": "Codex​",
+-      "githubCopilot": "GitHub Copilot​",
++      "antigravity": "Antigravity IDE",
++      "codex": "Codex",
++      "githubCopilot": "GitHub Copilot",
+       "planDistribution": "Phân bố gói",
+       "current": "Tài khoản hiện tại",
+       "recommended": "Tài khoản đề xuất",
+@@ -7735,7 +7735,7 @@
+       "batchDelimiterSpace": "Dấu cách",
+       "batchDelimiterComma": "Dấu phẩy",
+       "batchDelimiterPipe": "Gạch dọc",
+-      "batchDelimiterDash": "----​",
++      "batchDelimiterDash": "----",
+       "batchDelimiterCustom": "Tùy chỉnh",
+       "batchJsonDesc": "Dán mảng JSON mà mỗi phần tử chứa email và password.",
+       "batchTextDesc": "Nhập một tài khoản mỗi dòng và phân tích nghiêm ngặt theo ký tự phân tách đã chọn.",
+@@ -7758,7 +7758,7 @@
+       "batchPartial": "Thành công {{success}}, thất bại {{failed}}",
+       "batchFailed": "Nhập hàng loạt thất bại với {{failed}} tài khoản",
+       "batchFailureEntryWithLine": "Mục {{line}} ({{email}}): {{error}}",
+-      "batchFailureEntry": "{{email}}: {{error}}​",
++      "batchFailureEntry": "{{email}}: {{error}}",
+       "batchFailureMore": "{{count}} mục khác thất bại"
+     },
+     "devinAuth": {
+@@ -7830,7 +7830,7 @@
+       "bonusUsageLine": "{{used}} đã sử dụng / tổng cộng {{total}}",
+       "planUsageCoveredLine": "{{used}} đã sử dụng / {{total}} nằm trong kế hoạch",
+       "expiryDays": "{{days}} ngày",
+-      "expiryUnknown": "—​",
++      "expiryUnknown": "—",
+       "resetNow": "Đặt lại sớm",
+       "resetInHours": "Đặt lại sau {{hours}}h",
+       "resetInMinutes": "Đặt lại sau {{minutes}} phút"
+@@ -7842,11 +7842,11 @@
+       "estUsage": "Ước tính. Cách sử dụng"
+     },
+     "plan": {
+-      "free": "Kiro Free​",
+-      "individual": "Kiro Individual​",
+-      "pro": "Kiro Pro​",
+-      "business": "Kiro Business​",
+-      "enterprise": "Kiro Enterprise​",
++      "free": "Kiro Free",
++      "individual": "Kiro Individual",
++      "pro": "Kiro Pro",
++      "business": "Kiro Business",
++      "enterprise": "Kiro Enterprise",
+       "unknown": "Không xác định"
+     },
+     "flowNotice": {
+@@ -7958,7 +7958,7 @@
+     "startHint": "Bấm bắt đầu hoặc nhấn phím Space",
+     "rankTitle": "Xếp hạng lịch sử cục bộ",
+     "rankCurrent": "Hiện tại",
+-    "rankNoData": "--​",
++    "rankNoData": "--",
+     "restart": "Chơi lại",
+     "pause": "Tạm dừng",
+     "resume": "Tiếp tục",
+@@ -7981,7 +7981,7 @@
+     "rankingShort": "Cục bộ",
+     "rankingEmpty": "Chưa có bản ghi cục bộ",
+     "rankingClear": "Xóa xếp hạng cục bộ",
+-    "rankingRankShort": "#{{rank}}​",
++    "rankingRankShort": "#{{rank}}",
+     "minimize": "Thu nhỏ",
+     "resumeGameNav": "Tiếp tục trò chơi",
+     "closeConfirmTitle": "Kết thúc ván này?",
+@@ -8119,7 +8119,7 @@
+     "instances": {
+       "cautions": {
+         "0": "Sao lưu dữ liệu trước thao tác rủi ro hoặc hàng loạt trong Đa instance (trọng tâm).",
+-        "1": "Kiểm tra bộ lọc và phạm vi mục tiêu trước khi chạy trong Đa instance (trọng tâm)."
++        "1": "Kiểm tra bộ lọc và phạm vi mục tiêu trước khi chạy trong Đa phiên bản (trọng tâm)."
+       },
+       "keywords": {
+         "0": "Đa instance (trọng tâm)",
+@@ -8131,12 +8131,12 @@
+       "outcomes": {
+         "0": "Hiểu Đa instance (trọng tâm) giúp giải quyết điều gì.",
+         "1": "Dùng quy trình đề xuất trong Đa instance (trọng tâm) để giảm lỗi thao tác.",
+-        "2": "Xác nhận một lần chạy thành công trong Đa instance (trọng tâm) trước khi mở rộng."
++        "2": "Xác nhận một lần chạy thành công trong Đa phiên bản (trọng tâm) trước khi mở rộng."
+       },
+       "steps": {
+-        "0": "Mở trang Đa instance (trọng tâm).",
++        "0": "Mở trang Đa phiên bản (trọng tâm).",
+         "1": "Hoàn tất cấu hình cơ bản và liên kết bắt buộc cho Đa instance (trọng tâm).",
+-        "2": "Chạy một thao tác thủ công trong Đa instance (trọng tâm) để xác minh kết quả."
++        "2": "Chạy một thao tác thủ công trong Đa phiên bản (trọng tâm) để xác minh kết quả."
+       },
+       "summary": "Mục này giải thích cách dùng Đa instance (trọng tâm) trong quy trình hàng ngày.",
+       "title": "Đa instance (trọng tâm)"
+@@ -8371,7 +8371,7 @@
+       }
+     },
+     "quota": {
+-      "usedOfTotal": "{{used}} / {{total}}​"
++      "usedOfTotal": "{{used}} / {{total}}"
+     }
+   },
+   "qoder": {
+@@ -8424,8 +8424,8 @@
+       "title": "Tổng quan sử dụng",
+       "viewDetails": "Xem chi tiết",
+       "includedCredits": "Credits trong gói",
+-      "usedOfTotal": "{{used}} / {{total}}​",
+-      "usedEmpty": "-- / --​",
++      "usedOfTotal": "{{used}} / {{total}}",
++      "usedEmpty": "-- / --",
+       "upgradeHint": "Nâng cấp gói để tăng hạn mức hàng tháng",
+       "upgradeAction": "Nâng cấp"
+     },
+@@ -8808,7 +8808,7 @@
+       }
+     },
+     "quota": {
+-      "usedOfTotal": "{{used}} / {{total}}​"
++      "usedOfTotal": "{{used}} / {{total}}"
+     },
+     "checkin": {
+       "title": "Điểm danh hằng ngày",
+@@ -9005,7 +9005,7 @@
+       }
+     },
+     "quota": {
+-      "usedOfTotal": "{{used}} / {{total}}​",
++      "usedOfTotal": "{{used}} / {{total}}",
+       "noPlan": "Chưa đăng ký M Plan",
+       "purchased": "Điểm đã mua",
+       "gifted": "Điểm được tặng"
+@@ -9195,7 +9195,7 @@
+     "plan": "Gói",
+     "cycle": "Chu kỳ",
+     "status": "Trạng thái",
+-    "pager": "{{current}} / {{total}}​",
++    "pager": "{{current}} / {{total}}",
+     "badges": {
+       "recommended": "Đề xuất"
+     },
+@@ -9468,7 +9468,7 @@
+       "apiScript": "Sao chép tham số cơ bản cho script."
+     },
+     "apply": {
+-      "codexTitle": "Codex​",
++      "codexTitle": "Codex",
+       "codexDesc": "Ghi ~/.codex/config.toml và auth.json với giao thức Responses và API Key hiện tại.",
+       "geminiTitle": "Cấu hình Gemini CLI",
+       "geminiDesc": "Ghi ~/.gemini/.env và đặt chế độ xác thực trong settings.json thành gemini-api-key.",
+@@ -9513,8 +9513,8 @@
+       "lastRemaining": "Số dư trước {{value}}",
+       "notQueried": "Chưa kiểm tra",
+       "deleteButton": "Xóa",
+-      "editAlias": "Edit alias​",
+-      "renamePlaceholder": "Enter alias...​",
++      "editAlias": "Sửa tên gọi",
++      "renamePlaceholder": "Nhập tên gọi...",
+       "createdAt": "Đã thêm {{time}}",
+       "saveFlash": "Vừa lưu",
+       "addingToCodex": "Đang thêm vào Codex...",
+@@ -9546,8 +9546,8 @@
+       "codexReady": "Đã điền cấu hình APIKEY.FUN. Hãy kiểm tra trước khi thêm vào Codex.",
+       "claudeDesktopReady": "Đã điền cấu hình APIKEY.FUN. Hãy xác nhận để thêm vào Claude."
+     },
+-    "copyKey": "Copy Key​",
+-    "clearKey": "Clear input​",
++    "copyKey": "Sao chép khóa",
++    "clearKey": "Xóa nội dung",
+     "table": {
+       "name": "Tên",
+       "usage": "Mức dùng",
+diff --git a/src/pages/SettingsCodexPlatformPanel.tsx b/src/pages/SettingsCodexPlatformPanel.tsx
+index 2aa9e4a..fe110d9 100644
+--- a/src/pages/SettingsCodexPlatformPanel.tsx
++++ b/src/pages/SettingsCodexPlatformPanel.tsx
+@@ -162,7 +162,7 @@ export function SettingsCodexPlatformPanel(props: SettingsPageViewProps) {
+                       <SingleSelectDropdown
+                         className="settings-dropdown"
+                         value={codexAutoRefresh}
+-                        ariaLabel={t('settings.general.autoRefresh', '自动刷新')}
++                        ariaLabel={t('settings.general.codexAutoRefresh', 'Tự động làm mới hạn mức Codex')}
+                         options={[
+                           ...(!codexAutoRefreshIsPreset
+                             ? [{ value: codexAutoRefresh, label: `${codexAutoRefresh} ${t('settings.general.minutes')}` }]
+diff --git a/src/pages/useCodexAccountsAccessController.tsx b/src/pages/useCodexAccountsAccessController.tsx
+index a794b22..782f96f 100644
+--- a/src/pages/useCodexAccountsAccessController.tsx
++++ b/src/pages/useCodexAccountsAccessController.tsx
+@@ -2824,7 +2824,7 @@ export function useCodexAccountsAccessController(context: CodexAccountsAccessCon
+         const visible = visibleApiKeyAccountIds.has(account.id);
+         const label = t("codex.addModal.token", "API Key");
+         const value = resolveApiKeyDisplayText(account, visible);
+-        const line = `${label}：${value}`;
++        const line = `${label}: ${value}`;
+         const actionLabel = visible
+           ? t("codex.api.hideApiKey", "隐藏 API Key")
+           : t("codex.api.showApiKey", "显示 API Key");
+@@ -2862,7 +2862,7 @@ export function useCodexAccountsAccessController(context: CodexAccountsAccessCon
+               boundAccount.account_name || boundAccount.email || boundAccount.id,
+             )
+           : t("codex.api.oauthBinding.unbound", "未绑定");
+-        const line = `${label}：${value}`;
++        const line = `${label}: ${value}`;
+         const boundOAuthNeedsReauth = Boolean(boundAccount?.requires_reauth);
+         const boundOAuthIssueText =
+           boundAccount?.reauth_reason?.trim() ||
+diff --git a/src/pages/useCodexAccountsRenderers.tsx b/src/pages/useCodexAccountsRenderers.tsx
+index 862d3cd..ae499ff 100644
+--- a/src/pages/useCodexAccountsRenderers.tsx
++++ b/src/pages/useCodexAccountsRenderers.tsx
+@@ -1184,7 +1184,7 @@ export function useCodexAccountsRenderers(context: Pick<ReturnType<typeof useCod
+               boundLocalAccessOAuthAccount.id,
+           )
+         : t("codex.api.oauthBinding.unbound", "未绑定");
+-      const localAccessOAuthBindingLine = `${localAccessOAuthBindingLabel}：${localAccessOAuthBindingValue}`;
++      const localAccessOAuthBindingLine = `${localAccessOAuthBindingLabel}: ${localAccessOAuthBindingValue}`;
+       const localAccessBoundOAuthNeedsReauth = Boolean(
+         boundLocalAccessOAuthAccount?.requires_reauth,
+       );
+@@ -1380,7 +1380,7 @@ export function useCodexAccountsRenderers(context: Pick<ReturnType<typeof useCod
+                       options={localAccessAddressOptions}
+                       onChange={handleLocalAccessAddressKindChange}
+                       menuClassName="codex-local-access-address-menu"
+-                      menuWidth={92}
++                      menuWidth={112}
+                       menuMaxHeight={120}
+                       disabled={localAccessAddressOptions.length < 2}
+                       ariaLabel={t("codex.localAccess.addressKind", "地址类型")}
+diff --git a/src/styles/pages/codex-account-cards.css b/src/styles/pages/codex-account-cards.css
+index 46d852f..27b61db 100644
+--- a/src/styles/pages/codex-account-cards.css
++++ b/src/styles/pages/codex-account-cards.css
+@@ -2229,7 +2229,7 @@ html[data-reduced-motion="true"] .codex-accounts-grid .codex-account-card[data-c
+   gap: 16px;
+ }
+ 
+-.codex-accounts-page .empty-state svg {
++.codex-accounts-page .empty-state > svg {
+   color: var(--text-muted);
+   opacity: 0.5;
+ }
+diff --git a/src/styles/pages/codex-account-dialogs.css b/src/styles/pages/codex-account-dialogs.css
+index 86e218d..aaef2e9 100644
+--- a/src/styles/pages/codex-account-dialogs.css
++++ b/src/styles/pages/codex-account-dialogs.css
+@@ -3517,10 +3517,11 @@
+   width: 100%;
+ }
+ 
+-.codex-add-modal .add-status {
++.codex-add-modal .add-status,
++.codex-accounts-page .add-status {
+   display: flex;
+   align-items: center;
+-  justify-content: center;
++  justify-content: flex-start;
+   gap: 8px;
+   padding: 12px;
+   border-radius: var(--radius-md);
+@@ -3528,17 +3529,24 @@
+   animation: fadeUp 0.3s ease;
+ }
+ 
+-.codex-add-modal .add-status.loading {
++.codex-add-modal .add-status {
++  justify-content: center;
++}
++
++.codex-add-modal .add-status.loading,
++.codex-accounts-page .add-status.loading {
+   background: var(--primary-light);
+   color: var(--primary);
+ }
+ 
+-.codex-add-modal .add-status.success {
++.codex-add-modal .add-status.success,
++.codex-accounts-page .add-status.success {
+   background: rgba(34, 197, 94, 0.12);
+   color: #15803d;
+ }
+ 
+-.codex-add-modal .add-status.error {
++.codex-add-modal .add-status.error,
++.codex-accounts-page .add-status.error {
+   background: rgba(239, 68, 68, 0.12);
+   color: #b91c1c;
+ }
+diff --git a/src/styles/pages/codex-accounts-overview.css b/src/styles/pages/codex-accounts-overview.css
+index 761fc18..0c0498d 100644
+--- a/src/styles/pages/codex-accounts-overview.css
++++ b/src/styles/pages/codex-accounts-overview.css
+@@ -693,7 +693,8 @@
+ }
+ 
+ .codex-local-access-address-select {
+-  width: 58px;
++  width: auto;
++  min-width: 72px;
+ }
+ 
+ .codex-local-access-address-select .single-select-dropdown-trigger {
+diff --git a/src/styles/pages/github-copilot.css b/src/styles/pages/github-copilot.css
+index c124612..c41f1d6 100644
+--- a/src/styles/pages/github-copilot.css
++++ b/src/styles/pages/github-copilot.css
+@@ -1780,7 +1780,7 @@
+   gap: 16px;
+ }
+ 
+-.ghcp-accounts-page .empty-state svg {
++.ghcp-accounts-page .empty-state > svg {
+   color: var(--text-muted);
+   opacity: 0.5;
+ }

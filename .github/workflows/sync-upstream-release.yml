@@ -1,0 +1,355 @@
+name: Sync Upstream Release (Windows x64 NSIS)
+
+on:
+  schedule:
+    - cron: "30 2 * * *"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Optional upstream tag (e.g. v1.6.1). Leave blank for latest."
+        required: false
+        type: string
+        default: ""
+      dry_run:
+        description: "Validate patches, tests, and build without publishing a GitHub Release"
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: sync-upstream-release-${{ inputs.tag || 'latest' }}
+  cancel-in-progress: false
+
+jobs:
+  check-upstream:
+    runs-on: ubuntu-latest
+    outputs:
+      should_build: ${{ steps.resolve.outputs.should_build }}
+      tag: ${{ steps.resolve.outputs.tag }}
+      version: ${{ steps.resolve.outputs.version }}
+      published_at: ${{ steps.resolve.outputs.published_at }}
+      dry_run: ${{ steps.resolve.outputs.dry_run }}
+    steps:
+      - name: Resolve upstream release and check existing mirror release
+        id: resolve
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          INPUT_TAG: ${{ inputs.tag }}
+          INPUT_DRY_RUN: ${{ inputs.dry_run }}
+          TARGET_REPO: ${{ github.repository }}
+          UPSTREAM_REPO: jlcodes99/cockpit-tools
+        run: |
+          set -euo pipefail
+          if [ -n "${INPUT_TAG}" ]; then
+            if ! [[ "${INPUT_TAG}" =~ ^v?[0-9A-Za-z._-]+$ ]]; then
+              echo "Invalid tag format: ${INPUT_TAG}" >&2
+              exit 1
+            fi
+            REL_JSON="$(gh api "repos/${UPSTREAM_REPO}/releases/tags/${INPUT_TAG}")"
+          else
+            REL_JSON="$(gh api "repos/${UPSTREAM_REPO}/releases/latest")"
+          fi
+
+          TAG="$(printf '%s' "${REL_JSON}" | jq -r '.tag_name')"
+          PUB_AT="$(printf '%s' "${REL_JSON}" | jq -r '.published_at // empty')"
+          if [ -z "${PUB_AT}" ]; then
+            PUB_AT="$(date -u +"%Y-%m-%dT%H:%M:%SZ")"
+          fi
+          VERSION="${TAG#v}"
+
+          DRY_RUN="false"
+          if [ "${INPUT_DRY_RUN}" = "true" ]; then
+            DRY_RUN="true"
+          fi
+
+          SHOULD_BUILD="true"
+          if [ "${DRY_RUN}" != "true" ]; then
+            if gh api "repos/${TARGET_REPO}/releases/tags/${TAG}" >/dev/null 2>&1; then
+              echo "Release ${TAG} already exists in ${TARGET_REPO}; skipping."
+              SHOULD_BUILD="false"
+            fi
+          fi
+
+          {
+            echo "should_build=${SHOULD_BUILD}"
+            echo "tag=${TAG}"
+            echo "version=${VERSION}"
+            echo "published_at=${PUB_AT}"
+            echo "dry_run=${DRY_RUN}"
+          } >> "${GITHUB_OUTPUT}"
+
+  build-windows-x64:
+    needs: check-upstream
+    if: needs.check-upstream.outputs.should_build == 'true'
+    runs-on: windows-latest
+    env:
+      UPSTREAM_REPO: jlcodes99/cockpit-tools
+      UPSTREAM_TAG: ${{ needs.check-upstream.outputs.tag }}
+      UPSTREAM_VERSION: ${{ needs.check-upstream.outputs.version }}
+      UPSTREAM_PUBLISHED_AT: ${{ needs.check-upstream.outputs.published_at }}
+      DRY_RUN: ${{ needs.check-upstream.outputs.dry_run }}
+      TARGET_REPO: ${{ github.repository }}
+      CARGO_BUILD_JOBS: "4"
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - name: Checkout community patches
+        uses: actions/checkout@v4
+        with:
+          path: community
+
+      - name: Checkout upstream Cockpit Tools tag
+        uses: actions/checkout@v4
+        with:
+          repository: jlcodes99/cockpit-tools
+          ref: refs/tags/${{ needs.check-upstream.outputs.tag }}
+          fetch-depth: 1
+          path: upstream
+
+      - name: Apply patches 01..05 (fail-closed with conflict issue)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $patchOrder = @(
+            "01-security-ws-loopback-origin-auth.patch",
+            "02-security-local-api-cors-authz-and-secret-writes.patch",
+            "03-vi-locale-ui-and-vs18-build.patch",
+            "04-theme-studio-warm.patch",
+            "05-updater-community-mirror.patch"
+          )
+
+          function Open-OrUpdateConflictIssue {
+            param([string]$Reason)
+            $title = "[Patch Conflict] Upstream $env:UPSTREAM_TAG"
+            $bodyLines = @(
+              "Automated sync for upstream ``$env:UPSTREAM_REPO`` tag ``$env:UPSTREAM_TAG`` halted cleanly (fail-closed; no unpatched binary was published).",
+              "",
+              "**Failure details:**",
+              '```',
+              $Reason,
+              '```',
+              "",
+              "**Action required:** Rebase affected patch(es) against ``$env:UPSTREAM_TAG`` and re-run ``Sync Upstream Release``."
+            )
+            $body = $bodyLines -join "`n"
+            try {
+              & gh label create "patch-conflict" --repo $env:TARGET_REPO --color "d93f0b" --description "Upstream sync halted due to patch or test failure" 2>$null
+            } catch {}
+            $existingJson = & gh issue list --repo $env:TARGET_REPO --state open --label "patch-conflict" --search "$title in:title" --json number,title
+            $existing = ($existingJson | ConvertFrom-Json) | Where-Object { $_.title -eq $title } | Select-Object -First 1
+            if ($existing) {
+              & gh issue comment $existing.number --repo $env:TARGET_REPO --body $body
+            } else {
+              & gh issue create --repo $env:TARGET_REPO --title $title --label "patch-conflict" --body $body
+            }
+          }
+
+          Push-Location upstream
+          try {
+            & git config core.autocrlf false
+            foreach ($patch in $patchOrder) {
+              $patchPath = Resolve-Path (Join-Path "..\community\patches" $patch)
+              Write-Host "Applying $patch ..."
+              $out = & git apply --whitespace=nowarn $patchPath 2>&1
+              if ($LASTEXITCODE -ne 0) {
+                $detail = "Failed applying $patch`n" + ($out -join "`n")
+                Open-OrUpdateConflictIssue -Reason $detail
+                throw $detail
+              }
+            }
+          } finally {
+            Pop-Location
+          }
+
+      - name: Verify fail-closed updater config (reject placeholder pubkey)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $confPath = "upstream\src-tauri\tauri.conf.json"
+          $raw = Get-Content -LiteralPath $confPath -Raw
+          if ($raw -match "__COMMUNITY_MINISIGN_PUBKEY__") {
+            throw "FAIL-CLOSED: tauri.conf.json still contains __COMMUNITY_MINISIGN_PUBKEY__. Replace with real minisign pubkey in patches/05-updater-community-mirror.patch before building."
+          }
+          $json = $raw | ConvertFrom-Json
+          $pubkey = [string]$json.plugins.updater.pubkey
+          if (-not $pubkey -or $pubkey.Length -lt 40) {
+            throw "FAIL-CLOSED: plugins.updater.pubkey is empty or invalid."
+          }
+          $endpoints = @($json.plugins.updater.endpoints)
+          if (-not ($endpoints -join " ").Contains($env:TARGET_REPO)) {
+            throw "FAIL-CLOSED: plugins.updater.endpoints does not target $env:TARGET_REPO."
+          }
+          Write-Host "Updater config verified for $env:TARGET_REPO (pubkey len=$($pubkey.Length))."
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: upstream/package-lock.json
+
+      - name: Setup Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Cargo artifacts
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: upstream/src-tauri -> target
+
+      - name: Install frontend dependencies and run TS checks
+        working-directory: upstream
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          & npm ci
+          if ($LASTEXITCODE -ne 0) { throw "npm ci failed" }
+          & npm run typecheck
+          if ($LASTEXITCODE -ne 0) { throw "npm run typecheck failed" }
+          & npm test
+          if ($LASTEXITCODE -ne 0) { throw "npm test failed" }
+
+      - name: Run Rust security and theme unit tests
+        working-directory: upstream
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $filters = @(
+            "cors_hardening_tests",
+            "claude_desktop_gateway::cors_tests",
+            "oauth_pending_state::tests",
+            "websocket::tests",
+            "atomic_write::tests",
+            "authorize_management_tests",
+            "save_collection_to_path_leaves_no_plaintext_bak_file",
+            "api_service_key_tests",
+            "theme_config_tests"
+          )
+          foreach ($filter in $filters) {
+            Write-Host "Running Rust test filter: $filter"
+            & cargo test --manifest-path src-tauri/Cargo.toml --release --locked --jobs 4 -p cockpit-tools --lib $filter
+            if ($LASTEXITCODE -ne 0) { throw "Rust test failed: $filter" }
+          }
+          & cargo test --manifest-path src-tauri/Cargo.toml --release --locked --jobs 4 -p cockpit-core websocket::tests
+          if ($LASTEXITCODE -ne 0) { throw "Rust test failed: cockpit-core websocket::tests" }
+
+      - name: Verify signing key secret and build signed Windows x64 NSIS
+        working-directory: upstream
+        shell: pwsh
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: |
+          $ErrorActionPreference = "Stop"
+          if ([string]::IsNullOrWhiteSpace($env:TAURI_SIGNING_PRIVATE_KEY)) {
+            throw "FAIL-CLOSED: GitHub Secret TAURI_SIGNING_PRIVATE_KEY is missing. Configure minisign keypair before building."
+          }
+          & npm run tauri -- build --bundles nsis
+          if ($LASTEXITCODE -ne 0) { throw "Tauri NSIS build failed" }
+
+      - name: Stage release assets, updater manifests, and SHA256SUMS.txt
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $stageScript = "upstream\scripts\release\stage_release_assets.cjs"
+          $targetScript = "upstream\scripts\release\build_target_latest_json.cjs"
+          if (-not (Test-Path -LiteralPath $stageScript) -or -not (Test-Path -LiteralPath $targetScript)) {
+            $reason = "Upstream $env:UPSTREAM_TAG removed or moved scripts/release/stage_release_assets.cjs or build_target_latest_json.cjs."
+            try {
+              & gh issue create --repo $env:TARGET_REPO --title "[Patch Conflict] Upstream $env:UPSTREAM_TAG" --label "patch-conflict" --body $reason
+            } catch {}
+            throw $reason
+          }
+
+          $nsisDir = "upstream\target\release\bundle\nsis"
+          if (-not (Test-Path -LiteralPath $nsisDir)) {
+            $nsisDir = "upstream\src-tauri\target\release\bundle\nsis"
+          }
+          if (-not (Test-Path -LiteralPath $nsisDir)) {
+            throw "NSIS bundle directory not found."
+          }
+
+          New-Item -ItemType Directory -Force -Path "release-out" | Out-Null
+          $notesFile = "release-out\RELEASE-NOTES.md"
+          $notesLines = @(
+            "Community hardened build derived from upstream [$env:UPSTREAM_REPO $env:UPSTREAM_TAG](https://github.com/$env:UPSTREAM_REPO/releases/tag/$env:UPSTREAM_TAG).",
+            "",
+            "- **License:** Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0) - strictly non-commercial.",
+            "- **Included patches:**",
+            '  1. `01-security-ws-loopback-origin-auth.patch` (loopback-only WS, CSWSH Origin block, constant-time auth)',
+            '  2. `02-security-local-api-cors-authz-and-secret-writes.patch` (CORS allowlist, disabled key block, zero plaintext `.bak`)',
+            '  3. `03-vi-locale-ui-and-vs18-build.patch` (Vietnamese UI & tray)',
+            '  4. `04-theme-studio-warm.patch` (offline Studio Warm dark/light WCAG AA theme + SIL OFL 1.1 fonts)',
+            '  5. `05-updater-community-mirror.patch` (minisign-verified 1-click in-app Auto-Update)',
+            '- **Verification note:** Initial manual `.exe` execution on Windows may show SmartScreen (no paid EV certificate). Verify the file hash against `SHA256SUMS.txt` first; all subsequent in-app updates are cryptographically verified via minisign.'
+          )
+          $notes = ($notesLines -join "`n") + "`n"
+          [System.IO.File]::WriteAllText((Resolve-Path "release-out").Path + "\RELEASE-NOTES.md", $notes, [System.Text.UTF8Encoding]::new($false))
+
+          & node $stageScript --platform windows --assets-dir $nsisDir --output-dir "release-out\staged"
+          if ($LASTEXITCODE -ne 0) { throw "stage_release_assets.cjs failed" }
+
+          & node $targetScript `
+            --version $env:UPSTREAM_VERSION `
+            --repo $env:TARGET_REPO `
+            --assets-dir "release-out\staged" `
+            --notes-file $notesFile `
+            --published-at $env:UPSTREAM_PUBLISHED_AT `
+            --output-dir "release-out\staged" `
+            --targets "windows-x86_64-nsis"
+          if ($LASTEXITCODE -ne 0) { throw "build_target_latest_json.cjs failed" }
+
+          # Generate Tauri v2 fallback latest.json from verified latest-windows-x86_64-nsis.json
+          $targetJsonPath = "release-out\staged\latest-windows-x86_64-nsis.json"
+          $tObj = Get-Content -LiteralPath $targetJsonPath -Raw | ConvertFrom-Json
+          $entry = [ordered]@{
+            signature = $tObj.signature
+            url       = $tObj.url
+          }
+          $merged = [ordered]@{
+            version   = $tObj.version
+            notes     = $tObj.notes
+            pub_date  = $tObj.pub_date
+            platforms = [ordered]@{
+              "windows-x86_64-nsis" = $entry
+              "windows-x86_64"      = $entry
+            }
+          }
+          $mergedJson = ($merged | ConvertTo-Json -Depth 6) + "`n"
+          [System.IO.File]::WriteAllText((Resolve-Path "release-out\staged").Path + "\latest.json", $mergedJson, [System.Text.UTF8Encoding]::new($false))
+
+          # Generate SHA256SUMS.txt for all staged installer & manifest files
+          $stagedFiles = Get-ChildItem -LiteralPath "release-out\staged" -File | Sort-Object Name
+          $lines = foreach ($f in $stagedFiles) {
+            $h = (Get-FileHash -LiteralPath $f.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+            "$h  $($f.Name)"
+          }
+          [System.IO.File]::WriteAllText((Resolve-Path "release-out\staged").Path + "\SHA256SUMS.txt", (($lines -join "`n") + "`n"), [System.Text.UTF8Encoding]::new($false))
+
+          Write-Host "Staged release assets:"
+          Get-ChildItem -LiteralPath "release-out\staged" -File | Select-Object Name, Length
+
+      - name: Upload validation artifacts (dry-run mode)
+        if: needs.check-upstream.outputs.dry_run == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: cockpit-tools-community-${{ needs.check-upstream.outputs.tag }}-dry-run
+          path: release-out/staged/**
+          retention-days: 7
+
+      - name: Publish GitHub Release
+        if: needs.check-upstream.outputs.dry_run != 'true'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $files = @(Get-ChildItem -LiteralPath "release-out\staged" -File | Select-Object -ExpandProperty FullName)
+          if ($files.Count -lt 5) {
+            throw "Expected at least 5 staged release assets (exe, sig, latest-windows-x86_64-nsis.json, latest.json, SHA256SUMS.txt); found $($files.Count)."
+          }
+          & gh release create $env:UPSTREAM_TAG @files `
+            --repo $env:TARGET_REPO `
+            --title "Cockpit Tools Community $env:UPSTREAM_TAG (Hardened + Studio Warm)" `
+            --notes-file "release-out\RELEASE-NOTES.md"
+          if ($LASTEXITCODE -ne 0) { throw "gh release create failed" }

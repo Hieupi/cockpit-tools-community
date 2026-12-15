@@ -1,0 +1,486 @@
+diff --git a/crates/cockpit-core/src/modules/websocket.rs b/crates/cockpit-core/src/modules/websocket.rs
+index 970351c..f3d6230 100644
+--- a/crates/cockpit-core/src/modules/websocket.rs
++++ b/crates/cockpit-core/src/modules/websocket.rs
+@@ -10,6 +10,8 @@ use std::net::SocketAddr;
+ use std::sync::Arc;
+ use tokio::net::{TcpListener, TcpStream};
+ use tokio::sync::{broadcast, oneshot, Mutex, RwLock};
++use tokio_tungstenite::tungstenite::handshake::server::{ErrorResponse, Request, Response};
++use tokio_tungstenite::tungstenite::http::{header::ORIGIN, StatusCode};
+ use tokio_tungstenite::tungstenite::Message;
+ 
+ use super::config::{get_preferred_port, init_server_status, PORT_RANGE};
+@@ -465,7 +467,7 @@ pub async fn start_server() {
+     let mut listener = None;
+ 
+     for attempt in 0..PORT_RANGE {
+-        let addr = format!("0.0.0.0:{}", port);
++        let addr = format!("127.0.0.1:{}", port);
+         match TcpListener::bind(&addr).await {
+             Ok(l) => {
+                 listener = Some(l);
+@@ -520,9 +522,19 @@ pub async fn start_server() {
+     }
+ }
+ 
++fn reject_browser_origin(req: &Request, response: Response) -> Result<Response, ErrorResponse> {
++    if req.headers().contains_key(ORIGIN) {
++        crate::modules::logger::log_warn("[WS] 拒绝带 Origin 请求头的浏览器 WebSocket 握手");
++        let mut err = ErrorResponse::new(Some("Forbidden".to_string()));
++        *err.status_mut() = StatusCode::FORBIDDEN;
++        return Err(err);
++    }
++    Ok(response)
++}
++
+ /// 处理单个客户端连接
+ async fn handle_connection(server: Arc<WsServer>, stream: TcpStream, addr: SocketAddr) {
+-    let ws_stream = match tokio_tungstenite::accept_async(stream).await {
++    let ws_stream = match tokio_tungstenite::accept_hdr_async(stream, reject_browser_origin).await {
+         Ok(ws) => ws,
+         Err(e) => {
+             crate::modules::logger::log_error(&format!("[WS] 握手失败 {}: {}", addr, e));
+@@ -1065,3 +1077,51 @@ fn handle_set_language(language: &str, source: Option<&str>) -> Result<String, S
+ 
+     Ok(format!("语言已更新为 {}", normalized))
+ }
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++    use tokio_tungstenite::tungstenite::client::IntoClientRequest;
++    use tokio_tungstenite::tungstenite::http::{header::ORIGIN, HeaderValue, StatusCode};
++    use tokio_tungstenite::tungstenite::Error as WsError;
++
++    #[tokio::test]
++    async fn core_websocket_rejects_browser_origin_and_accepts_non_browser() {
++        let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
++        let addr = listener.local_addr().unwrap();
++        let server = Arc::new(WsServer::new());
++        let server_clone = Arc::clone(&server);
++        let handle = tokio::spawn(async move {
++            while let Ok((stream, peer)) = listener.accept().await {
++                let srv = Arc::clone(&server_clone);
++                tokio::spawn(handle_connection(srv, stream, peer));
++            }
++        });
++
++        let url = format!("ws://127.0.0.1:{}", addr.port());
++        let mut req = url.as_str().into_client_request().unwrap();
++        req.headers_mut()
++            .insert(ORIGIN, HeaderValue::from_static("https://evil.example"));
++        let err = tokio_tungstenite::connect_async(req)
++            .await
++            .expect_err("Origin header must be rejected");
++        match err {
++            WsError::Http(resp) => assert_eq!(resp.status(), StatusCode::FORBIDDEN),
++            other => panic!("expected HTTP 403, got {other:?}"),
++        }
++
++        let (ws, _) = tokio_tungstenite::connect_async(url.as_str())
++            .await
++            .expect("non-browser connection without Origin must succeed");
++        let (_tx, mut rx) = ws.split();
++        let frame = tokio::time::timeout(std::time::Duration::from_secs(3), rx.next())
++            .await
++            .unwrap()
++            .unwrap()
++            .unwrap();
++        let val: serde_json::Value = serde_json::from_str(&frame.into_text().unwrap()).unwrap();
++        assert_eq!(val["type"], "event.ready");
++
++        handle.abort();
++    }
++}
+diff --git a/src-tauri/src/modules/websocket.rs b/src-tauri/src/modules/websocket.rs
+index c687bc2..e7855ac 100644
+--- a/src-tauri/src/modules/websocket.rs
++++ b/src-tauri/src/modules/websocket.rs
+@@ -12,6 +12,8 @@ use std::net::SocketAddr;
+ use std::sync::Arc;
+ use tokio::net::{TcpListener, TcpStream};
+ use tokio::sync::{broadcast, oneshot, Mutex, RwLock};
++use tokio_tungstenite::tungstenite::handshake::server::{ErrorResponse, Request, Response};
++use tokio_tungstenite::tungstenite::http::{header::ORIGIN, StatusCode};
+ use tokio_tungstenite::tungstenite::Message;
+ 
+ use super::config::{get_preferred_port, init_server_status, PORT_RANGE};
+@@ -62,7 +64,11 @@ pub enum WsMessage {
+     // ============ 请求（扩展 -> Tools） ============
+     /// 请求获取账号列表
+     #[serde(rename = "request.get_accounts")]
+-    GetAccounts { request_id: String },
++    GetAccounts {
++        request_id: String,
++        #[serde(default, skip_serializing_if = "Option::is_none")]
++        auth_token: Option<String>,
++    },
+ 
+     /// 请求获取账号列表（包含 Token）
+     #[serde(rename = "request.get_accounts_with_tokens")]
+@@ -74,7 +80,11 @@ pub enum WsMessage {
+ 
+     /// 请求获取当前账号
+     #[serde(rename = "request.get_current_account")]
+-    GetCurrentAccount { request_id: String },
++    GetCurrentAccount {
++        request_id: String,
++        #[serde(default, skip_serializing_if = "Option::is_none")]
++        auth_token: Option<String>,
++    },
+ 
+     /// 请求切换账号（真正的切换）
+     #[serde(rename = "request.switch_account")]
+@@ -83,6 +93,8 @@ pub enum WsMessage {
+         #[serde(default)]
+         request_id: Option<String>,
+         #[serde(default, skip_serializing_if = "Option::is_none")]
++        auth_token: Option<String>,
++        #[serde(default, skip_serializing_if = "Option::is_none")]
+         runtime_target: Option<String>,
+         #[serde(default, skip_serializing_if = "Option::is_none")]
+         launch_on_switch: Option<bool>,
+@@ -98,6 +110,8 @@ pub enum WsMessage {
+     #[serde(rename = "request.set_language")]
+     SetLanguage {
+         request_id: String,
++        #[serde(default, skip_serializing_if = "Option::is_none")]
++        auth_token: Option<String>,
+         language: String,
+         source: Option<String>,
+     },
+@@ -125,7 +139,11 @@ pub enum WsMessage {
+ 
+     /// 通知数据已变更
+     #[serde(rename = "request.data_changed")]
+-    NotifyDataChanged { source: String },
++    NotifyDataChanged {
++        #[serde(default, skip_serializing_if = "Option::is_none")]
++        auth_token: Option<String>,
++        source: String,
++    },
+ 
+     /// Ping（心跳）
+     #[serde(rename = "ping")]
+@@ -286,13 +304,25 @@ fn require_ws_auth(auth_token: Option<&str>, operation: &str) -> Result<(), Stri
+         crate::modules::logger::log_warn(&format!("[WS] 拒绝未鉴权高危请求: {}", operation));
+         return Err("WebSocket 高危账号操作需要会话鉴权 token".to_string());
+     };
+-    if token != ws_auth_token() {
++    if ring::constant_time::verify_slices_are_equal(token.as_bytes(), ws_auth_token().as_bytes())
++        .is_err()
++    {
+         crate::modules::logger::log_warn(&format!("[WS] 拒绝鉴权失败高危请求: {}", operation));
+         return Err("WebSocket 会话鉴权失败".to_string());
+     }
+     Ok(())
+ }
+ 
++fn reject_browser_origin(req: &Request, response: Response) -> Result<Response, ErrorResponse> {
++    if req.headers().contains_key(ORIGIN) {
++        crate::modules::logger::log_warn("[WS] 拒绝带 Origin 请求头的浏览器 WebSocket 握手");
++        let mut err = ErrorResponse::new(Some("Forbidden".to_string()));
++        *err.status_mut() = StatusCode::FORBIDDEN;
++        return Err(err);
++    }
++    Ok(response)
++}
++
+ #[cfg(target_os = "windows")]
+ fn push_prefix16(prefixes: &mut Vec<(u8, u8)>, ip_str: &str) {
+     if let Ok(IpAddr::V4(v4)) = ip_str.parse::<IpAddr>() {
+@@ -513,7 +543,7 @@ pub async fn start_server() {
+     let mut listener = None;
+ 
+     for attempt in 0..PORT_RANGE {
+-        let addr = format!("0.0.0.0:{}", port);
++        let addr = format!("127.0.0.1:{}", port);
+         match TcpListener::bind(&addr).await {
+             Ok(l) => {
+                 listener = Some(l);
+@@ -570,7 +600,7 @@ pub async fn start_server() {
+ 
+ /// 处理单个客户端连接
+ async fn handle_connection(server: Arc<WsServer>, stream: TcpStream, addr: SocketAddr) {
+-    let ws_stream = match tokio_tungstenite::accept_async(stream).await {
++    let ws_stream = match tokio_tungstenite::accept_hdr_async(stream, reject_browser_origin).await {
+         Ok(ws) => ws,
+         Err(e) => {
+             crate::modules::logger::log_error(&format!("[WS] 握手失败 {}: {}", addr, e));
+@@ -672,10 +702,15 @@ async fn handle_client_message(
+                 .map_err(|e| format!("发送 Pong 失败: {}", e))?;
+         }
+ 
+-        WsMessage::GetAccounts { request_id } => {
++        WsMessage::GetAccounts {
++            request_id,
++            auth_token,
++        } => {
+             crate::modules::logger::log_info("[WS] 收到获取账号列表请求");
+ 
+-            let response = match get_accounts_info() {
++            let response = match require_ws_auth(auth_token.as_deref(), "get_accounts")
++                .and_then(|_| get_accounts_info())
++            {
+                 Ok((accounts, current_id)) => WsMessage::AccountsResponse {
+                     request_id,
+                     accounts,
+@@ -723,10 +758,15 @@ async fn handle_client_message(
+             }
+         }
+ 
+-        WsMessage::GetCurrentAccount { request_id } => {
++        WsMessage::GetCurrentAccount {
++            request_id,
++            auth_token,
++        } => {
+             crate::modules::logger::log_info("[WS] 收到获取当前账号请求");
+ 
+-            let response = match get_current_account_info() {
++            let response = match require_ws_auth(auth_token.as_deref(), "get_current_account")
++                .and_then(|_| get_current_account_info())
++            {
+                 Ok(account) => WsMessage::CurrentAccountResponse {
+                     request_id,
+                     account,
+@@ -748,11 +788,26 @@ async fn handle_client_message(
+         WsMessage::SwitchAccount {
+             account_id,
+             request_id,
++            auth_token,
+             runtime_target,
+             launch_on_switch,
+         } => {
+             crate::modules::logger::log_info("[WS] 收到切换请求");
+ 
++            if let Err(error) = require_ws_auth(auth_token.as_deref(), "switch_account") {
++                let response = match request_id {
++                    Some(request_id) => WsMessage::ErrorResponse { request_id, error },
++                    None => WsMessage::SwitchError { message: error },
++                };
++                if let Ok(json) = serde_json::to_string(&response) {
++                    sender
++                        .send(Message::Text(json.into()))
++                        .await
++                        .map_err(|e| format!("发送响应失败: {}", e))?;
++                }
++                return Ok(());
++            }
++
+             // 异步执行切换
+             let server_clone = server.tx.clone();
+             tokio::spawn(async move {
+@@ -833,12 +888,15 @@ async fn handle_client_message(
+ 
+         WsMessage::SetLanguage {
+             request_id,
++            auth_token,
+             language,
+             source,
+         } => {
+             crate::modules::logger::log_info(&format!("[WS] 收到语言设置请求: {}", language));
+ 
+-            let response = match handle_set_language(&language, source.as_deref()) {
++            let response = match require_ws_auth(auth_token.as_deref(), "set_language")
++                .and_then(|_| handle_set_language(&language, source.as_deref()))
++            {
+                 Ok(msg) => WsMessage::SuccessResponse {
+                     request_id,
+                     message: msg,
+@@ -925,8 +983,21 @@ async fn handle_client_message(
+             }
+         }
+ 
+-        WsMessage::NotifyDataChanged { source } => {
++        WsMessage::NotifyDataChanged { auth_token, source } => {
+             crate::modules::logger::log_info(&format!("[WS] 收到数据变更通知: {}", source));
++            if let Err(error) = require_ws_auth(auth_token.as_deref(), "notify_data_changed") {
++                let response = WsMessage::ErrorResponse {
++                    request_id: String::new(),
++                    error,
++                };
++                if let Ok(json) = serde_json::to_string(&response) {
++                    sender
++                        .send(Message::Text(json.into()))
++                        .await
++                        .map_err(|e| format!("发送响应失败: {}", e))?;
++                }
++                return Ok(());
++            }
+             // 广播给其他客户端
+             server.broadcast(WsMessage::DataChanged { source });
+         }
+@@ -1175,3 +1246,172 @@ fn resolve_ws_switch_target(
+         _ => Err("WS_SWITCH_TARGET_INVALID".to_string()),
+     }
+ }
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++    use tokio_tungstenite::tungstenite::client::IntoClientRequest;
++    use tokio_tungstenite::tungstenite::http::{header::ORIGIN, HeaderValue, StatusCode};
++    use tokio_tungstenite::tungstenite::Error as WsError;
++
++    async fn spawn_test_ws_server() -> (SocketAddr, Arc<WsServer>, tokio::task::JoinHandle<()>) {
++        let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
++        let addr = listener.local_addr().unwrap();
++        let server = Arc::new(WsServer::new());
++        let server_clone = Arc::clone(&server);
++        let handle = tokio::spawn(async move {
++            while let Ok((stream, peer)) = listener.accept().await {
++                let srv = Arc::clone(&server_clone);
++                tokio::spawn(handle_connection(srv, stream, peer));
++            }
++        });
++        (addr, server, handle)
++    }
++
++    async fn next_ws_json(
++        rx: &mut futures_util::stream::SplitStream<
++            tokio_tungstenite::WebSocketStream<
++                tokio_tungstenite::MaybeTlsStream<tokio::net::TcpStream>,
++            >,
++        >,
++    ) -> serde_json::Value {
++        let frame = tokio::time::timeout(std::time::Duration::from_secs(3), rx.next())
++            .await
++            .expect("timed out waiting for ws frame")
++            .expect("ws stream ended")
++            .expect("ws frame error");
++        let text = frame.into_text().expect("expected text frame");
++        serde_json::from_str(&text).expect("valid json")
++    }
++
++    #[test]
++    fn websocket_require_ws_auth_validates_tokens() {
++        let valid = ws_auth_token();
++        assert!(require_ws_auth(Some(valid), "test").is_ok());
++        assert!(require_ws_auth(Some(&format!("  {}  ", valid)), "test").is_ok());
++        assert!(require_ws_auth(None, "test").is_err());
++        assert!(require_ws_auth(Some(""), "test").is_err());
++        assert!(require_ws_auth(Some("   "), "test").is_err());
++        assert!(require_ws_auth(Some("wrong-token"), "test").is_err());
++    }
++
++    #[tokio::test]
++    async fn websocket_rejects_browser_origin_and_accepts_non_browser() {
++        let (addr, _server, handle) = spawn_test_ws_server().await;
++        let url = format!("ws://127.0.0.1:{}", addr.port());
++
++        for bad_origin in ["https://evil.example", "null", ""] {
++            let mut req = url.as_str().into_client_request().unwrap();
++            req.headers_mut()
++                .insert(ORIGIN, HeaderValue::from_str(bad_origin).unwrap());
++            let err = tokio_tungstenite::connect_async(req)
++                .await
++                .expect_err("Origin header must be rejected");
++            match err {
++                WsError::Http(resp) => {
++                    assert_eq!(resp.status(), StatusCode::FORBIDDEN);
++                }
++                other => panic!("expected HTTP 403 for Origin={bad_origin:?}, got {other:?}"),
++            }
++        }
++
++        let (ws, _) = tokio_tungstenite::connect_async(url.as_str())
++            .await
++            .expect("non-browser connection without Origin must succeed");
++        let (_tx, mut rx) = ws.split();
++        let ready = next_ws_json(&mut rx).await;
++        assert_eq!(ready["type"], "event.ready");
++
++        handle.abort();
++    }
++
++    #[tokio::test]
++    async fn websocket_rejects_unauthenticated_sensitive_requests_and_allows_valid_automation() {
++        let (addr, server, handle) = spawn_test_ws_server().await;
++        let url = format!("ws://127.0.0.1:{}", addr.port());
++
++        let (ws, _) = tokio_tungstenite::connect_async(url.as_str()).await.unwrap();
++        let (mut tx, mut rx) = ws.split();
++        let ready = next_ws_json(&mut rx).await;
++        assert_eq!(ready["type"], "event.ready");
++
++        let mut broadcast_rx = server.tx.subscribe();
++
++        // 1. GetAccounts without auth_token -> ErrorResponse
++        tx.send(Message::Text(
++            r#"{"type":"request.get_accounts","payload":{"request_id":"req-1"}}"#.into(),
++        ))
++        .await
++        .unwrap();
++        let resp = next_ws_json(&mut rx).await;
++        assert_eq!(resp["type"], "response.error", "GetAccounts must reject unauth: {resp}");
++        assert_eq!(resp["payload"]["request_id"], "req-1");
++
++        // 2. GetCurrentAccount without auth_token -> ErrorResponse
++        tx.send(Message::Text(
++            r#"{"type":"request.get_current_account","payload":{"request_id":"req-2"}}"#.into(),
++        ))
++        .await
++        .unwrap();
++        let resp = next_ws_json(&mut rx).await;
++        assert_eq!(resp["type"], "response.error", "GetCurrentAccount must reject unauth: {resp}");
++        assert_eq!(resp["payload"]["request_id"], "req-2");
++
++        // 3. SwitchAccount with request_id and no auth_token -> ErrorResponse (direct, not broadcast)
++        tx.send(Message::Text(
++            r#"{"type":"request.switch_account","payload":{"account_id":"acc-1","request_id":"req-3"}}"#.into(),
++        ))
++        .await
++        .unwrap();
++        let resp = next_ws_json(&mut rx).await;
++        assert_eq!(resp["type"], "response.error", "SwitchAccount(req_id) must reject unauth: {resp}");
++        assert_eq!(resp["payload"]["request_id"], "req-3");
++        assert!(broadcast_rx.try_recv().is_err(), "unauth SwitchAccount must not broadcast");
++
++        // 4. SwitchAccount without request_id and no auth_token -> SwitchError (direct, not broadcast)
++        tx.send(Message::Text(
++            r#"{"type":"request.switch_account","payload":{"account_id":"acc-1"}}"#.into(),
++        ))
++        .await
++        .unwrap();
++        let resp = next_ws_json(&mut rx).await;
++        assert_eq!(resp["type"], "event.switch_error", "SwitchAccount(no req_id) must reject unauth: {resp}");
++        assert!(broadcast_rx.try_recv().is_err(), "unauth SwitchAccount(no req_id) must not broadcast");
++
++        // 5. SetLanguage without auth_token -> ErrorResponse
++        tx.send(Message::Text(
++            r#"{"type":"request.set_language","payload":{"request_id":"req-5","language":"en"}}"#.into(),
++        ))
++        .await
++        .unwrap();
++        let resp = next_ws_json(&mut rx).await;
++        assert_eq!(resp["type"], "response.error", "SetLanguage must reject unauth: {resp}");
++        assert_eq!(resp["payload"]["request_id"], "req-5");
++
++        // 6. NotifyDataChanged without auth_token -> ErrorResponse and no broadcast
++        tx.send(Message::Text(
++            r#"{"type":"request.data_changed","payload":{"source":"evil"}}"#.into(),
++        ))
++        .await
++        .unwrap();
++        let resp = next_ws_json(&mut rx).await;
++        assert_eq!(resp["type"], "response.error", "NotifyDataChanged must reject unauth: {resp}");
++        assert!(broadcast_rx.try_recv().is_err(), "unauth NotifyDataChanged must not broadcast");
++
++        // 7. Valid WsMessage::Automation (Health) with ws_auth_token() -> succeeds
++        let auto_req = WsMessage::Automation(automation_protocol::Request {
++            version: automation_protocol::VERSION,
++            request_id: "req-health".to_string(),
++            auth_token: ws_auth_token().to_string(),
++            command: automation_protocol::Operation::Health,
++        });
++        tx.send(Message::Text(serde_json::to_string(&auto_req).unwrap().into()))
++            .await
++            .unwrap();
++        let resp = next_ws_json(&mut rx).await;
++        assert_eq!(resp["type"], "response.automation", "Automation Health must succeed: {resp}");
++        assert_eq!(resp["payload"]["status"], "ok", "Automation Health must be ok: {resp}");
++
++        handle.abort();
++    }
++}

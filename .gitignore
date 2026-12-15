@@ -1,0 +1,15 @@
+# Local build artifacts & signing keys (never commit)
+*.key
+*.key.pub
+*.pem
+*.sig
+*.exe
+*.msi
+dist/
+target/
+upstream/
+staging/
+.env
+.env.*
+node_modules/
+__pycache__/
