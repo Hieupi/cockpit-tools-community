@@ -44,7 +44,11 @@ $env:CARGO_BUILD_JOBS = "4"
 npm ci
 npm run typecheck
 npm test
-cargo test --manifest-path src-tauri/Cargo.toml --release --locked --jobs 4 -p cockpit-tools --lib theme_config_tests
+cargo test --manifest-path src-tauri/Cargo.toml --release --locked --jobs 4 -p cockpit-core --lib websocket::tests
+# Note: on Windows, running `cockpit-tools --lib` tests directly requires a side-by-side
+# Microsoft.Windows.Common-Controls 6.0.0.0 .exe.manifest next to the compiled `--no-run`
+# test binary (otherwise Windows returns 0xC0000139 due to TaskDialogIndirect); CI verifies
+# the full Rust security + theme test suite on ubuntu-22.04 before building the signed NSIS.
 npm run tauri -- build --bundles nsis --config '{\"bundle\":{\"createUpdaterArtifacts\":false}}'
 ```
 

@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Optional upstream tag (e.g. v1.6.1). Leave blank for latest."
+        description: "Optional upstream tag (e.g. v1.6.2). Leave blank for latest."
         required: false
         type: string
         default: ""
@@ -388,7 +388,7 @@ jobs:
               "windows-x86_64"      = $entry
             }
           }
-          $mergedJson = ($merged | ConvertTo-Json -Depth 6) + "`n"
+          $mergedJson = (($merged | ConvertTo-Json -Depth 6) -replace "`r`n", "`n") + "`n"
           [System.IO.File]::WriteAllText((Resolve-Path "release-out\staged").Path + "\latest.json", $mergedJson, [System.Text.UTF8Encoding]::new($false))
 
           # Generate SHA256SUMS.txt for all staged installer & manifest files
