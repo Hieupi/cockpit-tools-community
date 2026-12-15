@@ -1,0 +1,4 @@
+# Preserve patch files verbatim (never apply CRLF conversion to GIT binary patches)
+*.patch -text
+*.yml text eol=lf
+*.yaml text eol=lf
