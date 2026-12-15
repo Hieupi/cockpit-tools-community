@@ -1,5 +1,5 @@
 diff --git a/index.html b/index.html
-index 4806cd2..31ac65f 100644
+index 4806cd27..31ac65f1 100644
 --- a/index.html
 +++ b/index.html
 @@ -19,15 +19,15 @@
@@ -50,7 +50,7 @@ index 4806cd2..31ac65f 100644
  
        .app-boot-progress[data-mode="indeterminate"] .app-boot-bar {
 diff --git a/src-tauri/src/modules/config.rs b/src-tauri/src/modules/config.rs
-index 47cac93..e7e4c06 100644
+index 9dcd0c81..20a44b73 100644
 --- a/src-tauri/src/modules/config.rs
 +++ b/src-tauri/src/modules/config.rs
 @@ -857,10 +857,10 @@ fn default_default_terminal() -> String {
@@ -112,7 +112,7 @@ index 47cac93..e7e4c06 100644
 +    }
 +}
 diff --git a/src/App.css b/src/App.css
-index c644430..9e80101 100644
+index c644430a..9e801017 100644
 --- a/src/App.css
 +++ b/src/App.css
 @@ -7,6 +7,7 @@
@@ -124,10 +124,10 @@ index c644430..9e80101 100644
  .quota-alert-modal-content {
    display: flex;
 diff --git a/src/App.tsx b/src/App.tsx
-index 3af883e..07c3bf0 100644
+index 568796c1..46914af6 100644
 --- a/src/App.tsx
 +++ b/src/App.tsx
-@@ -2200,7 +2200,7 @@ function MainApp() {
+@@ -2201,7 +2201,7 @@ function MainApp() {
          try {
            document.documentElement.setAttribute(
              'data-theme-color',
@@ -138,7 +138,7 @@ index 3af883e..07c3bf0 100644
            /* ignore */
 diff --git a/src/assets/fonts/OFL-BeVietnamPro.txt b/src/assets/fonts/OFL-BeVietnamPro.txt
 new file mode 100644
-index 0000000..157652a
+index 00000000..157652a1
 --- /dev/null
 +++ b/src/assets/fonts/OFL-BeVietnamPro.txt
 @@ -0,0 +1,95 @@
@@ -3059,10 +3059,10 @@ literal 0
 HcmV?d00001
 
 diff --git a/src/locales/en.json b/src/locales/en.json
-index 84f79d8..0e85dad 100644
+index f5472abd..8a73998f 100644
 --- a/src/locales/en.json
 +++ b/src/locales/en.json
-@@ -2135,7 +2135,8 @@
+@@ -2145,7 +2145,8 @@
        "hermesAuthOverwrite": "Sync Hermes on Codex switch",
        "hermesAuthOverwriteDesc": "OAuth only: write openai-codex credentials to ~/.hermes/auth.json after switch (off by default)",
        "themeColor": "Color pack",
@@ -3073,10 +3073,10 @@ index 84f79d8..0e85dad 100644
        "themeColorNord": "Nord",
        "themeColorTokyoNight": "Tokyo Night",
 diff --git a/src/locales/vi.json b/src/locales/vi.json
-index a96be07..c535a27 100644
+index eead0f7d..eb78a955 100644
 --- a/src/locales/vi.json
 +++ b/src/locales/vi.json
-@@ -1887,7 +1887,8 @@
+@@ -1897,7 +1897,8 @@
        "hermesAuthOverwrite": "Đồng bộ Hermes khi đổi Codex",
        "hermesAuthOverwriteDesc": "Chỉ OAuth: ghi openai-codex vào ~/.hermes/auth.json (mặc định tắt)",
        "themeColor": "Gói màu",
@@ -3087,7 +3087,7 @@ index a96be07..c535a27 100644
        "themeColorNord": "Nord",
        "themeColorTokyoNight": "Tokyo Night",
 diff --git a/src/pages/FloatingCardWindow.tsx b/src/pages/FloatingCardWindow.tsx
-index a6f330c..14c167e 100644
+index a6f330c4..14c167e0 100644
 --- a/src/pages/FloatingCardWindow.tsx
 +++ b/src/pages/FloatingCardWindow.tsx
 @@ -153,6 +153,7 @@ const FLOATING_CARD_NO_DRAG_SELECTOR =
@@ -3109,7 +3109,7 @@ index a6f330c..14c167e 100644
          if (config.theme === 'system') {
            cleanupThemeWatcher = watchSystemTheme();
 diff --git a/src/pages/settings/ThemeColorSetting.tsx b/src/pages/settings/ThemeColorSetting.tsx
-index 2f1bd79..5e46755 100644
+index 2f1bd796..5e46755e 100644
 --- a/src/pages/settings/ThemeColorSetting.tsx
 +++ b/src/pages/settings/ThemeColorSetting.tsx
 @@ -7,6 +7,7 @@ export function ThemeColorSetting({ value, onChange }: {
@@ -3121,7 +3121,7 @@ index 2f1bd79..5e46755 100644
      ['catppuccin', 'Catppuccin'], ['gruvbox', 'Gruvbox'],
      ['everforest', 'Everforest'], ['oled', 'Oled'],
 diff --git a/src/pages/settingsGeneralAutosave.test.ts b/src/pages/settingsGeneralAutosave.test.ts
-index 4352f20..8689678 100644
+index 4352f201..86896785 100644
 --- a/src/pages/settingsGeneralAutosave.test.ts
 +++ b/src/pages/settingsGeneralAutosave.test.ts
 @@ -394,3 +394,18 @@ test('a slow or failed Codex account read cannot hide Antigravity auto-switch gr
@@ -3145,7 +3145,7 @@ index 4352f20..8689678 100644
 +});
 diff --git a/src/styles/theme-studio-warm.css b/src/styles/theme-studio-warm.css
 new file mode 100644
-index 0000000..ed741ed
+index 00000000..ed741ed9
 --- /dev/null
 +++ b/src/styles/theme-studio-warm.css
 @@ -0,0 +1,1134 @@

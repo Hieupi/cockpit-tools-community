@@ -33,7 +33,7 @@ Public, non-commercial community build automation and patch set for **[Cockpit T
 Requirements: Windows 10/11 x64, Git, Node.js 20+, Rust (`rustup`/`cargo`), Visual Studio Build Tools (2022 or 18).
 
 ```powershell
-git clone --depth 1 --branch v1.6.1 https://github.com/jlcodes99/cockpit-tools.git cockpit-upstream
+git clone -c core.autocrlf=false --depth 1 --branch v1.6.2 https://github.com/jlcodes99/cockpit-tools.git cockpit-upstream
 cd cockpit-upstream
 git apply --whitespace=nowarn ..\cockpit-tools-community\patches\01-security-ws-loopback-origin-auth.patch
 git apply --whitespace=nowarn ..\cockpit-tools-community\patches\02-security-local-api-cors-authz-and-secret-writes.patch
