@@ -15,6 +15,11 @@ on:
         required: false
         type: boolean
         default: false
+      force_republish:
+        description: "Rebuild and overwrite assets on an existing community release tag (e.g. hotfix on same upstream tag)"
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -33,6 +38,7 @@ jobs:
       version: ${{ steps.resolve.outputs.version }}
       published_at: ${{ steps.resolve.outputs.published_at }}
       dry_run: ${{ steps.resolve.outputs.dry_run }}
+      force_republish: ${{ steps.resolve.outputs.force_republish }}
     steps:
       - name: Resolve upstream release and check existing mirror release
         id: resolve
@@ -40,6 +46,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           INPUT_TAG: ${{ inputs.tag }}
           INPUT_DRY_RUN: ${{ inputs.dry_run }}
+          INPUT_FORCE_REPUBLISH: ${{ inputs.force_republish }}
           TARGET_REPO: ${{ github.repository }}
           UPSTREAM_REPO: jlcodes99/cockpit-tools
         run: |
@@ -66,8 +73,14 @@ jobs:
             DRY_RUN="true"
           fi
 
+          FORCE_REPUBLISH="false"
+          if [ "${INPUT_FORCE_REPUBLISH}" = "true" ]; then
+            FORCE_REPUBLISH="true"
+            PUB_AT="$(date -u +"%Y-%m-%dT%H:%M:%SZ")"
+          fi
+
           SHOULD_BUILD="true"
-          if [ "${DRY_RUN}" != "true" ]; then
+          if [ "${DRY_RUN}" != "true" ] && [ "${FORCE_REPUBLISH}" != "true" ]; then
             if gh api "repos/${TARGET_REPO}/releases/tags/${TAG}" >/dev/null 2>&1; then
               echo "Release ${TAG} already exists in ${TARGET_REPO}; skipping."
               SHOULD_BUILD="false"
@@ -80,6 +93,7 @@ jobs:
             echo "version=${VERSION}"
             echo "published_at=${PUB_AT}"
             echo "dry_run=${DRY_RUN}"
+            echo "force_republish=${FORCE_REPUBLISH}"
           } >> "${GITHUB_OUTPUT}"
 
   verify-patches-and-tests:
@@ -105,7 +119,7 @@ jobs:
           fetch-depth: 1
           path: upstream
 
-      - name: Apply patches 01..05 (fail-closed with conflict issue)
+      - name: Apply patches 01..06 (fail-closed with conflict issue)
         shell: bash
         run: |
           set -euo pipefail
@@ -131,7 +145,8 @@ jobs:
             02-security-local-api-cors-authz-and-secret-writes.patch \
             03-vi-locale-ui-and-vs18-build.patch \
             04-theme-studio-warm.patch \
-            05-updater-community-mirror.patch; do
+            05-updater-community-mirror.patch \
+            06-fix-codex-skydive-dual-entry.patch; do
             echo "Applying ${patch} ..."
             if ! out="$(git apply --whitespace=nowarn "../community/patches/${patch}" 2>&1)"; then
               echo "${out}" >&2
@@ -218,6 +233,7 @@ jobs:
       UPSTREAM_VERSION: ${{ needs.check-upstream.outputs.version }}
       UPSTREAM_PUBLISHED_AT: ${{ needs.check-upstream.outputs.published_at }}
       DRY_RUN: ${{ needs.check-upstream.outputs.dry_run }}
+      FORCE_REPUBLISH: ${{ needs.check-upstream.outputs.force_republish }}
       TARGET_REPO: ${{ github.repository }}
       CARGO_BUILD_JOBS: "4"
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -239,7 +255,7 @@ jobs:
           fetch-depth: 1
           path: upstream
 
-      - name: Apply patches 01..05 (verified)
+      - name: Apply patches 01..06 (verified)
         shell: pwsh
         run: |
           $ErrorActionPreference = "Stop"
@@ -248,7 +264,8 @@ jobs:
             "02-security-local-api-cors-authz-and-secret-writes.patch",
             "03-vi-locale-ui-and-vs18-build.patch",
             "04-theme-studio-warm.patch",
-            "05-updater-community-mirror.patch"
+            "05-updater-community-mirror.patch",
+            "06-fix-codex-skydive-dual-entry.patch"
           )
           Push-Location upstream
           try {
@@ -306,6 +323,64 @@ jobs:
           & npm ci --prefer-offline --no-audit --no-fund
           if ($LASTEXITCODE -ne 0) { throw "npm ci failed" }
 
+      - name: Run Windows Codex launch unit tests (patch 06)
+        working-directory: upstream
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $cargoJsonLines = & cargo test --manifest-path src-tauri/Cargo.toml --release --locked --jobs $env:CARGO_BUILD_JOBS -p cockpit-tools --lib --no-run --message-format=json
+          if ($LASTEXITCODE -ne 0) { throw "cargo test --no-run failed for cockpit-tools --lib (exit $LASTEXITCODE)" }
+          $libTestExe = $null
+          foreach ($line in @($cargoJsonLines)) {
+            $trimmed = ([string]$line).Trim()
+            if (-not $trimmed.StartsWith("{")) { continue }
+            try { $msg = $trimmed | ConvertFrom-Json } catch { continue }
+            $propNames = @($msg.PSObject.Properties.Name)
+            if (
+              ($propNames -contains "reason") -and ($msg.reason -eq "compiler-artifact") -and
+              ($propNames -contains "profile") -and $msg.profile -and ($msg.profile.test -eq $true) -and
+              ($propNames -contains "executable") -and $msg.executable -and
+              ($propNames -contains "target") -and $msg.target
+            ) {
+              $kinds = @($msg.target.kind)
+              if (($kinds -contains "lib") -or ($kinds -contains "rlib") -or ($kinds -contains "staticlib") -or ($kinds -contains "cdylib")) {
+                $libTestExe = [string]$msg.executable
+              }
+            }
+          }
+          if (-not $libTestExe -or -not (Test-Path -LiteralPath $libTestExe)) {
+            throw "Could not locate cockpit-tools --lib test harness from Cargo JSON output."
+          }
+          $comCtlManifest = @"
+          <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+          <assembly xmlns="urn:schemas-microsoft-com:asm.v1" manifestVersion="1.0">
+            <dependency>
+              <dependentAssembly>
+                <assemblyIdentity type="win32" name="Microsoft.Windows.Common-Controls" version="6.0.0.0" processorArchitecture="*" publicKeyToken="6595b64144ccf1df" language="*" />
+              </dependentAssembly>
+            </dependency>
+          </assembly>
+          "@
+          $stageDir = Join-Path $env:TEMP ("ct-win-launch-test-" + $PID + "-" + [Guid]::NewGuid().ToString("N").Substring(0, 8))
+          New-Item -ItemType Directory -Path $stageDir -Force | Out-Null
+          try {
+            $stagedExe = Join-Path $stageDir (Split-Path -Leaf $libTestExe)
+            Copy-Item -LiteralPath $libTestExe -Destination $stagedExe -Force
+            [System.IO.File]::WriteAllText(($stagedExe + ".manifest"), $comCtlManifest, [System.Text.UTF8Encoding]::new($false))
+            $testOut = & $stagedExe codex_windows_launch_tests --test-threads=3
+            $testExit = $LASTEXITCODE
+            $testText = ($testOut | ForEach-Object { [string]$_ }) -join "`n"
+            Write-Host $testText
+            if ($testExit -ne 0) {
+              throw ("codex_windows_launch_tests failed (exit 0x{0:X8})" -f $testExit)
+            }
+            if ($testText -notmatch 'test result: ok\. ([1-9]\d*) passed;') {
+              throw "FAIL-CLOSED: codex_windows_launch_tests matched 0 tests!"
+            }
+          } finally {
+            Remove-Item -LiteralPath $stageDir -Recurse -Force -ErrorAction SilentlyContinue
+          }
+
       - name: Verify signing key secret and build signed Windows x64 NSIS
         working-directory: upstream
         shell: pwsh
@@ -354,6 +429,10 @@ jobs:
             '  3. `03-vi-locale-ui-and-vs18-build.patch` (Vietnamese UI & tray)',
             '  4. `04-theme-studio-warm.patch` (offline Studio Warm dark/light WCAG AA theme + SIL OFL 1.1 fonts)',
             '  5. `05-updater-community-mirror.patch` (minisign-verified 1-click in-app Auto-Update)',
+            '  6. `06-fix-codex-skydive-dual-entry.patch` (fixes Windows Codex Desktop 26.1215.4371.0+ launch failure when `App` and `Skydive` share `app/ChatGPT.exe`)',
+            '',
+            '- **Hotfix note (already on community `v1.6.2`):** Re-download and install `Cockpit.Tools_1.6.2_x64-setup.exe` directly to apply patch 06; in-app Auto-Update triggers automatically on `v1.6.3+`.',
+            '- **Windows Codex `26.1215.4371.0` sandbox note:** If Codex Desktop reports `CreateProcessWithLogonW failed: 1920` or `3` inside chat (OpenAI upstream `windows.uiAccess` MSIX regression, `openai/codex#65658`), add `prefer_mxc = true` under `[features]` in `~/.codex/config.toml` and restart Codex Desktop.',
             '- **Verification note:** Initial manual `.exe` execution on Windows may show SmartScreen (no paid EV certificate). Verify the file hash against `SHA256SUMS.txt` first; all subsequent in-app updates are cryptographically verified via minisign.'
           )
           $notes = ($notesLines -join "`n") + "`n"
@@ -419,8 +498,23 @@ jobs:
           if ($files.Count -lt 5) {
             throw "Expected at least 5 staged release assets (exe, sig, latest-windows-x86_64-nsis.json, latest.json, SHA256SUMS.txt); found $($files.Count)."
           }
-          & gh release create $env:UPSTREAM_TAG @files `
-            --repo $env:TARGET_REPO `
-            --title "Cockpit Tools Community $env:UPSTREAM_TAG (Hardened + Studio Warm)" `
-            --notes-file "release-out\RELEASE-NOTES.md"
-          if ($LASTEXITCODE -ne 0) { throw "gh release create failed" }
+          $releaseExists = $false
+          if ($env:FORCE_REPUBLISH -eq "true") {
+            & gh release view $env:UPSTREAM_TAG --repo $env:TARGET_REPO *> $null
+            if ($LASTEXITCODE -eq 0) { $releaseExists = $true }
+          }
+          if ($releaseExists) {
+            & gh release upload $env:UPSTREAM_TAG @files --clobber --repo $env:TARGET_REPO
+            if ($LASTEXITCODE -ne 0) { throw "gh release upload --clobber failed" }
+            & gh release edit $env:UPSTREAM_TAG `
+              --title "Cockpit Tools Community $env:UPSTREAM_TAG (Hardened + Studio Warm)" `
+              --notes-file "release-out\RELEASE-NOTES.md" `
+              --repo $env:TARGET_REPO
+            if ($LASTEXITCODE -ne 0) { throw "gh release edit failed" }
+          } else {
+            & gh release create $env:UPSTREAM_TAG @files `
+              --repo $env:TARGET_REPO `
+              --title "Cockpit Tools Community $env:UPSTREAM_TAG (Hardened + Studio Warm)" `
+              --notes-file "release-out\RELEASE-NOTES.md"
+            if ($LASTEXITCODE -ne 0) { throw "gh release create failed" }
+          }
