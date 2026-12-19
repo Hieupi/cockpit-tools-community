@@ -359,6 +359,12 @@ jobs:
             </dependency>
           </assembly>
           "@
+          # Runner TEMP is an 8.3 short path (C:\Users\RUNNER~1); tests that canonicalize temp paths
+          # compare it with the long form. Use the long-path runner temp for the test process.
+          $longTemp = Join-Path $env:RUNNER_TEMP "ct-tests"
+          New-Item -ItemType Directory -Path $longTemp -Force | Out-Null
+          $env:TEMP = $longTemp
+          $env:TMP = $longTemp
           $stageDir = Join-Path $env:TEMP ("ct-win-launch-test-" + $PID + "-" + [Guid]::NewGuid().ToString("N").Substring(0, 8))
           New-Item -ItemType Directory -Path $stageDir -Force | Out-Null
           try {
