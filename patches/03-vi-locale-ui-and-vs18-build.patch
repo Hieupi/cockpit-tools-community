@@ -27,10 +27,10 @@ index 7c146b90..522ed472 100644
    'C:\\Program Files\\Microsoft Visual Studio\\2022\\Enterprise\\VC\\Auxiliary\\Build\\vcvars64.bat',
    'C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\VC\\Auxiliary\\Build\\vcvars64.bat',
 diff --git a/src-tauri/src/modules/config.rs b/src-tauri/src/modules/config.rs
-index 9dcd0c81..47cac939 100644
+index 7f2d9184..d960c7d3 100644
 --- a/src-tauri/src/modules/config.rs
 +++ b/src-tauri/src/modules/config.rs
-@@ -851,7 +851,7 @@ fn default_diagnostics_error_reporting_debug() -> bool {
+@@ -854,7 +854,7 @@ fn default_diagnostics_error_reporting_debug() -> bool {
      false
  }
  fn default_language() -> String {
@@ -294,10 +294,10 @@ index 723b8c05..8ce3811f 100644
    return bootstrapLanguage;
  }
 diff --git a/src/locales/vi.json b/src/locales/vi.json
-index eead0f7d..7692b94c 100644
+index acb40694..a93a72dc 100644
 --- a/src/locales/vi.json
 +++ b/src/locales/vi.json
-@@ -582,16 +582,16 @@
+@@ -585,16 +585,16 @@
      "disabled": "Đã tắt",
      "close": "Đóng",
      "back": "Quay lại",
@@ -321,7 +321,7 @@ index eead0f7d..7692b94c 100644
      "advancedSettings": "Cài đặt nâng cao",
      "windowsOperation": {
        "title": "Thao tác Windows chưa hoàn tất",
-@@ -854,7 +854,7 @@
+@@ -860,7 +860,7 @@
          "relativeHours": "{{hours}} giờ",
          "relativeHoursMinutes": "{{hours}} giờ {{minutes}} phút",
          "relativeMinutes": "{{minutes}} phút",
@@ -330,7 +330,7 @@ index eead0f7d..7692b94c 100644
        },
        "credits": {
          "leftInline": "còn {{left}}",
-@@ -924,7 +924,7 @@
+@@ -930,7 +930,7 @@
        "desc": "Khu vực này được cố định ở góc trên bên phải trên mọi trang, phù hợp cho chiến dịch hoặc quảng cáo thương hiệu.",
        "action": "Xem chi tiết"
      },
@@ -339,7 +339,7 @@ index eead0f7d..7692b94c 100644
      "collapse": "Thu gọn",
      "confirmDelete": "Xác nhận xóa",
      "confirmDeleteTag": "Xác nhận xóa thẻ",
-@@ -1064,13 +1064,13 @@
+@@ -1070,13 +1070,13 @@
      },
      "gemini": "Gemini",
      "workbuddyAi": "WorkBuddy AI",
@@ -358,7 +358,7 @@ index eead0f7d..7692b94c 100644
      "dashboard": "Bảng điều khiển",
      "morePlatforms": "Thêm nền tảng",
      "instances": "Đa Phiên Bản",
-@@ -1080,13 +1080,13 @@
+@@ -1086,13 +1086,13 @@
        "restart": "Khởi động lại",
        "installing": "Đang cài đặt"
      },
@@ -377,7 +377,7 @@ index eead0f7d..7692b94c 100644
      "minimaxcode": "MiniMax Code",
      "zed": "Nền tảng Zed",
      "expandSidebar": "Mở rộng thanh bên",
-@@ -1486,7 +1486,7 @@
+@@ -1492,7 +1492,7 @@
        "force": {
          "title": "Khởi động lại bắt buộc",
          "principle": "Xác định các tiến trình qua --user-data-dir và buộc đóng chúng (SIGKILL / taskkill /F), sau đó bắt đầu phiên bản đích.",
@@ -386,7 +386,7 @@ index eead0f7d..7692b94c 100644
          "commandWin": "Windows: taskkill /F /PID <pid> (khớp với --user-data-dir)",
          "pros": "Có thể khởi động lại chính xác một phiên bản duy nhất.",
          "cons": "Có thể gây ra cảnh báo \"đóng bất ngờ\", rủi ro mất dữ liệu chưa lưu."
-@@ -2013,12 +2013,12 @@
+@@ -2019,12 +2019,12 @@
        "proxyUrlRequired": "Không được để trống URL proxy khi bật proxy toàn cục."
      },
      "about": {
@@ -401,7 +401,7 @@ index eead0f7d..7692b94c 100644
        "wechatpay": "WeChat trả tiền",
        "sponsor": "Tài trợ dự án",
        "sponsorDesc": "Hỗ trợ phát triển",
-@@ -2263,11 +2263,11 @@
+@@ -2269,11 +2269,11 @@
        "errors": {
          "notEnabled": "Hãy bật đồng bộ hóa WebDAV trước"
        },
@@ -418,7 +418,7 @@ index eead0f7d..7692b94c 100644
      },
      "keysVault": {
        "title": "OpenRouter / OpenCode Key",
-@@ -2481,15 +2481,15 @@
+@@ -2487,15 +2487,15 @@
        "authInvalid": "Thông tin xác thực không hợp lệ",
        "refreshFailed": "Làm mới không thành công",
        "normal": "Bình thường",
@@ -437,7 +437,7 @@ index eead0f7d..7692b94c 100644
      },
      "credits": {
        "label": "Tín dụng AI"
-@@ -2891,7 +2891,7 @@
+@@ -2897,7 +2897,7 @@
      "bindFailed": "Liên kết thất bại: {{error}}",
      "jsonRequired": "Vui lòng nhập hoặc dán nội dung JSON",
      "example": "Ví dụ",
@@ -446,7 +446,7 @@ index eead0f7d..7692b94c 100644
      "actionSuccess": "{{action}} thành công",
      "actionFailed": "{{action}} thất bại: {{error}}",
      "refreshFailed": "Làm mới thất bại"
-@@ -2976,21 +2976,21 @@
+@@ -2982,21 +2982,21 @@
      },
      "format": {
        "noReply": "(Không có phản hồi)",
@@ -476,7 +476,7 @@ index eead0f7d..7692b94c 100644
        "daily": "Hàng ngày {{times}}{{suffix}}",
        "weekly": "Hàng tuần {{days}} {{times}}{{suffix}}",
        "interval": "Mỗi {{hours}} giờ ({{start}}-{{end}})",
-@@ -3064,7 +3064,7 @@
+@@ -3070,7 +3070,7 @@
        "triggerMode": "Chế độ kích hoạt",
        "triggerModeHint": "1. Lịch trình: kích hoạt vào các thời điểm đã thiết lập.\n2. Crontab: định nghĩa bằng biểu thức.\n3. Đặt lại hạn mức: kích hoạt một lần khi hạn mức đầy.",
        "modeScheduled": "📅 Lịch trình",
@@ -485,7 +485,7 @@ index eead0f7d..7692b94c 100644
        "modeQuotaReset": "🔄 Đặt lại hạn mức",
        "transportMode": "Cách đánh thức",
        "transportLanguageServer": "Máy chủ ngôn ngữ",
-@@ -3430,7 +3430,7 @@
+@@ -3436,7 +3436,7 @@
        "manage": "Quản lý mô hình",
        "disabledDescription": "Mặc định tắt. Mô hình, thứ tự và mức suy luận tuân theo danh mục chính thức.",
        "enabledDescription": "Phiên bản chạy này dùng danh sách mô hình đã lưu. Các mô hình chính thức mới được tự động thêm khi dùng trực tiếp tài khoản ChatGPT.",
@@ -494,7 +494,7 @@ index eead0f7d..7692b94c 100644
        "enableConfirmTitle": "Bật quản lý mô hình?",
        "enableConfirmDescription": "Codex sẽ dùng danh sách mô hình bạn thiết lập tại đây. Bạn có thể thêm, xóa và điều chỉnh mô hình.",
        "enableConfirmAction": "Bật và cấu hình"
-@@ -3546,7 +3546,7 @@
+@@ -3553,7 +3553,7 @@
          },
          "force": {
            "principle": "Xác định các tiến trình qua CODEX_HOME và buộc đóng chúng (SIGKILL / taskkill /F), sau đó bắt đầu phiên bản đích.",
@@ -503,7 +503,7 @@ index eead0f7d..7692b94c 100644
            "commandWin": "Windows: taskkill /F /PID <pid> (khớp với CODEX_HOME)"
          }
        }
-@@ -3575,7 +3575,7 @@
+@@ -3582,7 +3582,7 @@
        "oauthBindingApiServiceHint": "Liên kết OAuth của dịch vụ API được quản lý trong “Dịch vụ API → Cài đặt”; ở đây chỉ hiển thị trạng thái lối vào.",
        "oauthBindingApiServiceManaged": "Do nhóm tài khoản dịch vụ API quản lý",
        "accessModeGatewayPros": "1: Đổi model ngay trong Codex\n2: Liên kết tài khoản OAuth và dùng các tính năng OAuth như nén từ xa, điều khiển trình duyệt\n3: Cấu hình tài khoản GPT để chuyển tiếp tạo ảnh",
@@ -512,7 +512,7 @@ index eead0f7d..7692b94c 100644
        "accessModeDirectPros": "1: Không qua cổng, nhanh nhất",
        "accessModeDirectCons": "1: Không đổi được model trong Codex, không liên kết OAuth và không chuyển tiếp ảnh",
        "accessModeCdpPros": "1: Tốc độ như kết nối trực tiếp\n2: Đổi Flash / Pro trong danh sách model chính thức của Codex",
-@@ -3712,7 +3712,7 @@
+@@ -3720,7 +3720,7 @@
      },
      "exportFormat": {
        "label": "Định dạng xuất",
@@ -521,7 +521,7 @@ index eead0f7d..7692b94c 100644
        "authJson": "auth.json chính thức",
        "sub2api": "Định dạng sub2api",
        "cpa": "Định dạng cpa",
-@@ -3860,7 +3860,7 @@
+@@ -3868,7 +3868,7 @@
          "accountRequests": "{{count}} yêu cầu",
          "accountTokens": "{{count}} token",
          "accountResult": "Thành công {{success}} / Thất bại {{failed}}",
@@ -530,7 +530,7 @@ index eead0f7d..7692b94c 100644
          "images": "Yêu cầu ảnh",
          "imagesDetail": "Tạo {{generate}} / Sửa {{edit}} / Quyền {{blocked}}",
          "estimatedCost": "Giá trị ước tính",
-@@ -3961,7 +3961,7 @@
+@@ -3969,7 +3969,7 @@
          "average": "TB {{value}}%",
          "credits": "{{value}} điểm",
          "title": "Nhóm hạn mức",
@@ -539,7 +539,7 @@ index eead0f7d..7692b94c 100644
          "weeklyShort": "Tuần",
          "viewFull": "Xem thống kê đầy đủ",
          "modalTitle": "Nhóm hạn mức dịch vụ API",
-@@ -4273,11 +4273,11 @@
+@@ -4281,11 +4281,11 @@
        "detailTitle": "Chi tiết lỗi"
      },
      "plan": {
@@ -556,7 +556,7 @@ index eead0f7d..7692b94c 100644
      },
      "list": {
        "showCodeReviewQuota": "Hiển thị hạn mức Code Review",
-@@ -4291,7 +4291,7 @@
+@@ -4299,7 +4299,7 @@
      "time": {
        "today": "Hôm nay {{time}}",
        "tomorrow": "Ngày mai {{time}}",
@@ -565,7 +565,7 @@ index eead0f7d..7692b94c 100644
      },
      "view": {
        "compact": "Dạng thu gọn"
-@@ -4804,8 +4804,8 @@
+@@ -4812,8 +4812,8 @@
        },
        "locationPicker": {
          "title": "Chọn instance",
@@ -576,7 +576,7 @@ index eead0f7d..7692b94c 100644
          "running": "Đang chạy"
        }
      },
-@@ -4961,67 +4961,67 @@
+@@ -4969,67 +4969,67 @@
        },
        "providers": {
          "openai_official": {
@@ -665,7 +665,7 @@ index eead0f7d..7692b94c 100644
          }
        },
        "oauthBinding": {
-@@ -5082,7 +5082,7 @@
+@@ -5090,7 +5090,7 @@
          "pickerClear": "Xóa",
          "protocol": "Giao thức",
          "accessRoute": "Kết nối",
@@ -674,7 +674,7 @@ index eead0f7d..7692b94c 100644
          "directUpstream": "Kết nối thẳng upstream",
          "gatewayHint": "Giao thức này cần cổng cục bộ để chuyển đổi; cổng này cũng cho phép đổi mô hình trong Codex và chuyển tiếp ảnh.",
          "directUpstreamHint": "Tài khoản này truy cập upstream trực tiếp nên không hỗ trợ chuyển tiếp ảnh."
-@@ -5249,7 +5249,7 @@
+@@ -5257,7 +5257,7 @@
          "models": "Endpoint mô hình lỗi",
          "parse": "Không đọc được phản hồi",
          "httpStatus": "Trạng thái {{status}}",
@@ -683,7 +683,7 @@ index eead0f7d..7692b94c 100644
        },
        "testSuggestion": {
          "addApiKey": "Hãy thêm API Key cho nhà cung cấp này trước khi kiểm tra.",
-@@ -6221,13 +6221,13 @@
+@@ -6229,13 +6229,13 @@
        "hideRelayQuota": "Ẩn hạn mức relay"
      },
      "instanceGateways": {
@@ -702,7 +702,7 @@ index eead0f7d..7692b94c 100644
        "emptyHint": "Chúng sẽ tự xuất hiện sau khi liên kết tài khoản khóa API theo giao thức Chat hoặc bật định tuyến nhiều mô hình.",
        "kindProviderGateway": "Cổng nhà cung cấp",
        "kindMixedModel": "Định tuyến nhiều mô hình",
-@@ -6239,11 +6239,11 @@
+@@ -6247,11 +6247,11 @@
        "fieldAddress": "Địa chỉ cục bộ",
        "fieldProtocol": "Giao thức",
        "fieldModels": "Mô hình nguồn",
@@ -716,7 +716,7 @@ index eead0f7d..7692b94c 100644
        "stopFailed": "Không dừng được gateway: {{error}}",
        "restartFailed": "Không khởi động lại được gateway: {{error}}"
      },
-@@ -7453,9 +7453,9 @@
+@@ -7461,9 +7461,9 @@
        "totalAccounts": "Tổng tài khoản"
      },
      "panels": {
@@ -729,7 +729,7 @@ index eead0f7d..7692b94c 100644
        "planDistribution": "Phân bố gói",
        "current": "Tài khoản hiện tại",
        "recommended": "Tài khoản đề xuất",
-@@ -7753,7 +7753,7 @@
+@@ -7761,7 +7761,7 @@
        "batchDelimiterSpace": "Dấu cách",
        "batchDelimiterComma": "Dấu phẩy",
        "batchDelimiterPipe": "Gạch dọc",
@@ -738,7 +738,7 @@ index eead0f7d..7692b94c 100644
        "batchDelimiterCustom": "Tùy chỉnh",
        "batchJsonDesc": "Dán mảng JSON mà mỗi phần tử chứa email và password.",
        "batchTextDesc": "Nhập một tài khoản mỗi dòng và phân tích nghiêm ngặt theo ký tự phân tách đã chọn.",
-@@ -7776,7 +7776,7 @@
+@@ -7784,7 +7784,7 @@
        "batchPartial": "Thành công {{success}}, thất bại {{failed}}",
        "batchFailed": "Nhập hàng loạt thất bại với {{failed}} tài khoản",
        "batchFailureEntryWithLine": "Mục {{line}} ({{email}}): {{error}}",
@@ -747,7 +747,7 @@ index eead0f7d..7692b94c 100644
        "batchFailureMore": "{{count}} mục khác thất bại"
      },
      "devinAuth": {
-@@ -7848,7 +7848,7 @@
+@@ -7856,7 +7856,7 @@
        "bonusUsageLine": "{{used}} đã sử dụng / tổng cộng {{total}}",
        "planUsageCoveredLine": "{{used}} đã sử dụng / {{total}} nằm trong kế hoạch",
        "expiryDays": "{{days}} ngày",
@@ -756,7 +756,7 @@ index eead0f7d..7692b94c 100644
        "resetNow": "Đặt lại sớm",
        "resetInHours": "Đặt lại sau {{hours}}h",
        "resetInMinutes": "Đặt lại sau {{minutes}} phút"
-@@ -7860,11 +7860,11 @@
+@@ -7868,11 +7868,11 @@
        "estUsage": "Ước tính. Cách sử dụng"
      },
      "plan": {
@@ -773,7 +773,7 @@ index eead0f7d..7692b94c 100644
        "unknown": "Không xác định"
      },
      "flowNotice": {
-@@ -7976,7 +7976,7 @@
+@@ -7984,7 +7984,7 @@
      "startHint": "Bấm bắt đầu hoặc nhấn phím Space",
      "rankTitle": "Xếp hạng lịch sử cục bộ",
      "rankCurrent": "Hiện tại",
@@ -782,7 +782,7 @@ index eead0f7d..7692b94c 100644
      "restart": "Chơi lại",
      "pause": "Tạm dừng",
      "resume": "Tiếp tục",
-@@ -7999,7 +7999,7 @@
+@@ -8007,7 +8007,7 @@
      "rankingShort": "Cục bộ",
      "rankingEmpty": "Chưa có bản ghi cục bộ",
      "rankingClear": "Xóa xếp hạng cục bộ",
@@ -791,7 +791,7 @@ index eead0f7d..7692b94c 100644
      "minimize": "Thu nhỏ",
      "resumeGameNav": "Tiếp tục trò chơi",
      "closeConfirmTitle": "Kết thúc ván này?",
-@@ -8137,7 +8137,7 @@
+@@ -8145,7 +8145,7 @@
      "instances": {
        "cautions": {
          "0": "Sao lưu dữ liệu trước thao tác rủi ro hoặc hàng loạt trong Đa instance (trọng tâm).",
@@ -800,7 +800,7 @@ index eead0f7d..7692b94c 100644
        },
        "keywords": {
          "0": "Đa instance (trọng tâm)",
-@@ -8149,12 +8149,12 @@
+@@ -8157,12 +8157,12 @@
        "outcomes": {
          "0": "Chọn thư mục làm việc và tài khoản cho từng dự án.",
          "1": "Dùng quy trình đề xuất trong Đa instance (trọng tâm) để giảm lỗi thao tác.",
@@ -816,7 +816,7 @@ index eead0f7d..7692b94c 100644
        },
        "summary": "Chạy nhiều ứng dụng cùng lúc. Việc tách phiên tùy thuộc ứng dụng và phiên bản. Đọc ghi chú trước khi liên kết.",
        "title": "Đa instance (trọng tâm)"
-@@ -8364,7 +8364,7 @@
+@@ -8372,7 +8372,7 @@
        }
      },
      "quota": {
@@ -825,7 +825,7 @@ index eead0f7d..7692b94c 100644
      }
    },
    "qoder": {
-@@ -8417,8 +8417,8 @@
+@@ -8425,8 +8425,8 @@
        "title": "Tổng quan sử dụng",
        "viewDetails": "Xem chi tiết",
        "includedCredits": "Credits trong gói",
@@ -836,7 +836,7 @@ index eead0f7d..7692b94c 100644
        "upgradeHint": "Nâng cấp gói để tăng hạn mức hàng tháng",
        "upgradeAction": "Nâng cấp"
      },
-@@ -8801,7 +8801,7 @@
+@@ -8809,7 +8809,7 @@
        }
      },
      "quota": {
@@ -845,7 +845,7 @@ index eead0f7d..7692b94c 100644
      },
      "checkin": {
        "title": "Điểm danh hằng ngày",
-@@ -8998,7 +8998,7 @@
+@@ -9006,7 +9006,7 @@
        }
      },
      "quota": {
@@ -854,7 +854,7 @@ index eead0f7d..7692b94c 100644
        "noPlan": "Chưa đăng ký M Plan",
        "purchased": "Điểm đã mua",
        "gifted": "Điểm được tặng"
-@@ -9188,7 +9188,7 @@
+@@ -9196,7 +9196,7 @@
      "plan": "Gói",
      "cycle": "Chu kỳ",
      "status": "Trạng thái",
@@ -863,7 +863,7 @@ index eead0f7d..7692b94c 100644
      "badges": {
        "recommended": "Đề xuất"
      },
-@@ -9461,7 +9461,7 @@
+@@ -9469,7 +9469,7 @@
        "apiScript": "Sao chép tham số cơ bản cho script."
      },
      "apply": {
@@ -872,7 +872,7 @@ index eead0f7d..7692b94c 100644
        "codexDesc": "Ghi ~/.codex/config.toml và auth.json với giao thức Responses và API Key hiện tại.",
        "geminiTitle": "Cấu hình Gemini CLI",
        "geminiDesc": "Ghi ~/.gemini/.env và đặt chế độ xác thực trong settings.json thành gemini-api-key.",
-@@ -9506,8 +9506,8 @@
+@@ -9514,8 +9514,8 @@
        "lastRemaining": "Số dư trước {{value}}",
        "notQueried": "Chưa kiểm tra",
        "deleteButton": "Xóa",
@@ -883,7 +883,7 @@ index eead0f7d..7692b94c 100644
        "createdAt": "Đã thêm {{time}}",
        "saveFlash": "Vừa lưu",
        "addingToCodex": "Đang thêm vào Codex...",
-@@ -9539,8 +9539,8 @@
+@@ -9547,8 +9547,8 @@
        "codexReady": "Đã điền cấu hình APIKEY.FUN. Hãy kiểm tra trước khi thêm vào Codex.",
        "claudeDesktopReady": "Đã điền cấu hình APIKEY.FUN. Hãy xác nhận để thêm vào Claude."
      },
@@ -908,10 +908,10 @@ index 2aa9e4af..fe110d98 100644
                            ...(!codexAutoRefreshIsPreset
                              ? [{ value: codexAutoRefresh, label: `${codexAutoRefresh} ${t('settings.general.minutes')}` }]
 diff --git a/src/pages/useCodexAccountsAccessController.tsx b/src/pages/useCodexAccountsAccessController.tsx
-index da7763a9..50ae98c3 100644
+index dbc17e7b..9acf038c 100644
 --- a/src/pages/useCodexAccountsAccessController.tsx
 +++ b/src/pages/useCodexAccountsAccessController.tsx
-@@ -2833,7 +2833,7 @@ export function useCodexAccountsAccessController(context: CodexAccountsAccessCon
+@@ -2834,7 +2834,7 @@ export function useCodexAccountsAccessController(context: CodexAccountsAccessCon
          const visible = visibleApiKeyAccountIds.has(account.id);
          const label = t("codex.addModal.token", "API Key");
          const value = resolveApiKeyDisplayText(account, visible);
@@ -920,7 +920,7 @@ index da7763a9..50ae98c3 100644
          const actionLabel = visible
            ? t("codex.api.hideApiKey", "隐藏 API Key")
            : t("codex.api.showApiKey", "显示 API Key");
-@@ -2871,7 +2871,7 @@ export function useCodexAccountsAccessController(context: CodexAccountsAccessCon
+@@ -2872,7 +2872,7 @@ export function useCodexAccountsAccessController(context: CodexAccountsAccessCon
                boundAccount.account_name || boundAccount.email || boundAccount.id,
              )
            : t("codex.api.oauthBinding.unbound", "未绑定");

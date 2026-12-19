@@ -119,7 +119,7 @@ jobs:
           fetch-depth: 1
           path: upstream
 
-      - name: Apply patches 01..06 (fail-closed with conflict issue)
+      - name: Apply patches 01..05 (fail-closed with conflict issue)
         shell: bash
         run: |
           set -euo pipefail
@@ -145,8 +145,7 @@ jobs:
             02-security-local-api-cors-authz-and-secret-writes.patch \
             03-vi-locale-ui-and-vs18-build.patch \
             04-theme-studio-warm.patch \
-            05-updater-community-mirror.patch \
-            06-fix-codex-skydive-dual-entry.patch; do
+            05-updater-community-mirror.patch; do
             echo "Applying ${patch} ..."
             if ! out="$(git apply --whitespace=nowarn "../community/patches/${patch}" 2>&1)"; then
               echo "${out}" >&2
@@ -255,7 +254,7 @@ jobs:
           fetch-depth: 1
           path: upstream
 
-      - name: Apply patches 01..06 (verified)
+      - name: Apply patches 01..05 (verified)
         shell: pwsh
         run: |
           $ErrorActionPreference = "Stop"
@@ -264,8 +263,7 @@ jobs:
             "02-security-local-api-cors-authz-and-secret-writes.patch",
             "03-vi-locale-ui-and-vs18-build.patch",
             "04-theme-studio-warm.patch",
-            "05-updater-community-mirror.patch",
-            "06-fix-codex-skydive-dual-entry.patch"
+            "05-updater-community-mirror.patch"
           )
           Push-Location upstream
           try {
@@ -323,7 +321,7 @@ jobs:
           & npm ci --prefer-offline --no-audit --no-fund
           if ($LASTEXITCODE -ne 0) { throw "npm ci failed" }
 
-      - name: Run Windows Codex launch unit tests (patch 06)
+      - name: Run Windows Codex launch unit tests (upstream Skydive fix)
         working-directory: upstream
         shell: pwsh
         run: |
@@ -367,15 +365,15 @@ jobs:
             $stagedExe = Join-Path $stageDir (Split-Path -Leaf $libTestExe)
             Copy-Item -LiteralPath $libTestExe -Destination $stagedExe -Force
             [System.IO.File]::WriteAllText(($stagedExe + ".manifest"), $comCtlManifest, [System.Text.UTF8Encoding]::new($false))
-            $testOut = & $stagedExe codex_windows_launch_tests --test-threads=3
+            $testOut = & $stagedExe codex_store_manifest_tests --test-threads=3
             $testExit = $LASTEXITCODE
             $testText = ($testOut | ForEach-Object { [string]$_ }) -join "`n"
             Write-Host $testText
             if ($testExit -ne 0) {
-              throw ("codex_windows_launch_tests failed (exit 0x{0:X8})" -f $testExit)
+              throw ("codex_store_manifest_tests failed (exit 0x{0:X8})" -f $testExit)
             }
             if ($testText -notmatch 'test result: ok\. ([1-9]\d*) passed;') {
-              throw "FAIL-CLOSED: codex_windows_launch_tests matched 0 tests!"
+              throw "FAIL-CLOSED: codex_store_manifest_tests matched 0 tests!"
             }
           } finally {
             Remove-Item -LiteralPath $stageDir -Recurse -Force -ErrorAction SilentlyContinue
@@ -429,9 +427,8 @@ jobs:
             '  3. `03-vi-locale-ui-and-vs18-build.patch` (Vietnamese UI & tray)',
             '  4. `04-theme-studio-warm.patch` (offline Studio Warm dark/light WCAG AA theme + SIL OFL 1.1 fonts)',
             '  5. `05-updater-community-mirror.patch` (minisign-verified 1-click in-app Auto-Update)',
-            '  6. `06-fix-codex-skydive-dual-entry.patch` (fixes Windows Codex Desktop 26.1215.4371.0+ launch failure when `App` and `Skydive` share `app/ChatGPT.exe`)',
             '',
-            '- **Hotfix note (already on community `v1.6.2`):** Re-download and install `Cockpit.Tools_1.6.2_x64-setup.exe` directly to apply patch 06; in-app Auto-Update triggers automatically on `v1.6.3+`.',
+            '- **Windows Codex Skydive launch fix:** Upstream `v1.6.3+` natively skips the `Skydive` entry that shares `app/ChatGPT.exe`, so the former community patch 06 is retired.',
             '- **Windows Codex `26.1215.4371.0` sandbox note:** If Codex Desktop reports `CreateProcessWithLogonW failed: 1920` or `3` inside chat (OpenAI upstream `windows.uiAccess` MSIX regression, `openai/codex#65658`), add `prefer_mxc = true` under `[features]` in `~/.codex/config.toml` and restart Codex Desktop.',
             '- **Verification note:** Initial manual `.exe` execution on Windows may show SmartScreen (no paid EV certificate). Verify the file hash against `SHA256SUMS.txt` first; all subsequent in-app updates are cryptographically verified via minisign.'
           )

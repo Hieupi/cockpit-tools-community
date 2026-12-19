@@ -1,8 +1,8 @@
 diff --git a/crates/cockpit-core/src/modules/websocket.rs b/crates/cockpit-core/src/modules/websocket.rs
-index 970351c..f3d6230 100644
+index 046d2fc0..4d6ed615 100644
 --- a/crates/cockpit-core/src/modules/websocket.rs
 +++ b/crates/cockpit-core/src/modules/websocket.rs
-@@ -10,6 +10,8 @@ use std::net::SocketAddr;
+@@ -10,6 +10,8 @@ use std::net::{Ipv4Addr, SocketAddr};
  use std::sync::Arc;
  use tokio::net::{TcpListener, TcpStream};
  use tokio::sync::{broadcast, oneshot, Mutex, RwLock};
@@ -11,16 +11,7 @@ index 970351c..f3d6230 100644
  use tokio_tungstenite::tungstenite::Message;
  
  use super::config::{get_preferred_port, init_server_status, PORT_RANGE};
-@@ -465,7 +467,7 @@ pub async fn start_server() {
-     let mut listener = None;
- 
-     for attempt in 0..PORT_RANGE {
--        let addr = format!("0.0.0.0:{}", port);
-+        let addr = format!("127.0.0.1:{}", port);
-         match TcpListener::bind(&addr).await {
-             Ok(l) => {
-                 listener = Some(l);
-@@ -520,9 +522,19 @@ pub async fn start_server() {
+@@ -554,9 +556,19 @@ mod websocket_tests {
      }
  }
  
@@ -41,7 +32,7 @@ index 970351c..f3d6230 100644
          Ok(ws) => ws,
          Err(e) => {
              crate::modules::logger::log_error(&format!("[WS] 握手失败 {}: {}", addr, e));
-@@ -1065,3 +1077,51 @@ fn handle_set_language(language: &str, source: Option<&str>) -> Result<String, S
+@@ -1099,3 +1111,51 @@ fn handle_set_language(language: &str, source: Option<&str>) -> Result<String, S
  
      Ok(format!("语言已更新为 {}", normalized))
  }
@@ -94,10 +85,10 @@ index 970351c..f3d6230 100644
 +    }
 +}
 diff --git a/src-tauri/src/modules/websocket.rs b/src-tauri/src/modules/websocket.rs
-index c687bc2..e7855ac 100644
+index 0d7f392b..f2835bce 100644
 --- a/src-tauri/src/modules/websocket.rs
 +++ b/src-tauri/src/modules/websocket.rs
-@@ -12,6 +12,8 @@ use std::net::SocketAddr;
+@@ -12,6 +12,8 @@ use std::net::{Ipv4Addr, SocketAddr};
  use std::sync::Arc;
  use tokio::net::{TcpListener, TcpStream};
  use tokio::sync::{broadcast, oneshot, Mutex, RwLock};
@@ -190,16 +181,7 @@ index c687bc2..e7855ac 100644
  #[cfg(target_os = "windows")]
  fn push_prefix16(prefixes: &mut Vec<(u8, u8)>, ip_str: &str) {
      if let Ok(IpAddr::V4(v4)) = ip_str.parse::<IpAddr>() {
-@@ -513,7 +543,7 @@ pub async fn start_server() {
-     let mut listener = None;
- 
-     for attempt in 0..PORT_RANGE {
--        let addr = format!("0.0.0.0:{}", port);
-+        let addr = format!("127.0.0.1:{}", port);
-         match TcpListener::bind(&addr).await {
-             Ok(l) => {
-                 listener = Some(l);
-@@ -570,7 +600,7 @@ pub async fn start_server() {
+@@ -604,7 +634,7 @@ mod websocket_tests {
  
  /// 处理单个客户端连接
  async fn handle_connection(server: Arc<WsServer>, stream: TcpStream, addr: SocketAddr) {
@@ -208,7 +190,7 @@ index c687bc2..e7855ac 100644
          Ok(ws) => ws,
          Err(e) => {
              crate::modules::logger::log_error(&format!("[WS] 握手失败 {}: {}", addr, e));
-@@ -672,10 +702,15 @@ async fn handle_client_message(
+@@ -706,10 +736,15 @@ async fn handle_client_message(
                  .map_err(|e| format!("发送 Pong 失败: {}", e))?;
          }
  
@@ -226,7 +208,7 @@ index c687bc2..e7855ac 100644
                  Ok((accounts, current_id)) => WsMessage::AccountsResponse {
                      request_id,
                      accounts,
-@@ -723,10 +758,15 @@ async fn handle_client_message(
+@@ -757,10 +792,15 @@ async fn handle_client_message(
              }
          }
  
@@ -244,7 +226,7 @@ index c687bc2..e7855ac 100644
                  Ok(account) => WsMessage::CurrentAccountResponse {
                      request_id,
                      account,
-@@ -748,11 +788,26 @@ async fn handle_client_message(
+@@ -782,11 +822,26 @@ async fn handle_client_message(
          WsMessage::SwitchAccount {
              account_id,
              request_id,
@@ -271,7 +253,7 @@ index c687bc2..e7855ac 100644
              // 异步执行切换
              let server_clone = server.tx.clone();
              tokio::spawn(async move {
-@@ -833,12 +888,15 @@ async fn handle_client_message(
+@@ -867,12 +922,15 @@ async fn handle_client_message(
  
          WsMessage::SetLanguage {
              request_id,
@@ -288,7 +270,7 @@ index c687bc2..e7855ac 100644
                  Ok(msg) => WsMessage::SuccessResponse {
                      request_id,
                      message: msg,
-@@ -925,8 +983,21 @@ async fn handle_client_message(
+@@ -959,8 +1017,21 @@ async fn handle_client_message(
              }
          }
  
@@ -311,7 +293,7 @@ index c687bc2..e7855ac 100644
              // 广播给其他客户端
              server.broadcast(WsMessage::DataChanged { source });
          }
-@@ -1175,3 +1246,172 @@ fn resolve_ws_switch_target(
+@@ -1209,3 +1280,172 @@ fn resolve_ws_switch_target(
          _ => Err("WS_SWITCH_TARGET_INVALID".to_string()),
      }
  }

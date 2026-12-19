@@ -50,10 +50,10 @@ index 4806cd27..31ac65f1 100644
  
        .app-boot-progress[data-mode="indeterminate"] .app-boot-bar {
 diff --git a/src-tauri/src/modules/config.rs b/src-tauri/src/modules/config.rs
-index 9dcd0c81..20a44b73 100644
+index d960c7d3..94c5e6cf 100644
 --- a/src-tauri/src/modules/config.rs
 +++ b/src-tauri/src/modules/config.rs
-@@ -857,10 +857,10 @@ fn default_default_terminal() -> String {
+@@ -860,10 +860,10 @@ fn default_default_terminal() -> String {
      "system".to_string()
  }
  fn default_theme() -> String {
@@ -66,7 +66,7 @@ index 9dcd0c81..20a44b73 100644
  }
  fn default_external_network_enabled() -> bool {
      true
-@@ -873,6 +873,7 @@ fn default_webdav_allowed_domains() -> String {
+@@ -876,6 +876,7 @@ fn default_webdav_allowed_domains() -> String {
  pub fn normalize_theme_color(raw: &str) -> String {
      let v = raw.trim().to_ascii_lowercase().replace('_', "-");
      match v.as_str() {
@@ -74,7 +74,7 @@ index 9dcd0c81..20a44b73 100644
          "nord" | "tokyo-night" | "tokyonight" => {
              if v == "tokyonight" {
                  "tokyo-night".to_string()
-@@ -3010,3 +3011,36 @@ pub fn init_server_status(actual_port: u16, auth_token: String) -> Result<(), St
+@@ -3021,3 +3022,36 @@ pub fn init_server_status(actual_port: u16, auth_token: String) -> Result<(), St
  
      Ok(())
  }
@@ -124,10 +124,10 @@ index c644430a..9e801017 100644
  .quota-alert-modal-content {
    display: flex;
 diff --git a/src/App.tsx b/src/App.tsx
-index 568796c1..46914af6 100644
+index af2947a9..7a730f3c 100644
 --- a/src/App.tsx
 +++ b/src/App.tsx
-@@ -2201,7 +2201,7 @@ function MainApp() {
+@@ -2230,7 +2230,7 @@ function MainApp() {
          try {
            document.documentElement.setAttribute(
              'data-theme-color',
@@ -3059,10 +3059,10 @@ literal 0
 HcmV?d00001
 
 diff --git a/src/locales/en.json b/src/locales/en.json
-index f5472abd..8a73998f 100644
+index d8f95297..ebbd3e07 100644
 --- a/src/locales/en.json
 +++ b/src/locales/en.json
-@@ -2145,7 +2145,8 @@
+@@ -2151,7 +2151,8 @@
        "hermesAuthOverwrite": "Sync Hermes on Codex switch",
        "hermesAuthOverwriteDesc": "OAuth only: write openai-codex credentials to ~/.hermes/auth.json after switch (off by default)",
        "themeColor": "Color pack",
@@ -3073,10 +3073,10 @@ index f5472abd..8a73998f 100644
        "themeColorNord": "Nord",
        "themeColorTokyoNight": "Tokyo Night",
 diff --git a/src/locales/vi.json b/src/locales/vi.json
-index eead0f7d..eb78a955 100644
+index a93a72dc..aaed01f4 100644
 --- a/src/locales/vi.json
 +++ b/src/locales/vi.json
-@@ -1897,7 +1897,8 @@
+@@ -1903,7 +1903,8 @@
        "hermesAuthOverwrite": "Đồng bộ Hermes khi đổi Codex",
        "hermesAuthOverwriteDesc": "Chỉ OAuth: ghi openai-codex vào ~/.hermes/auth.json (mặc định tắt)",
        "themeColor": "Gói màu",
@@ -3087,10 +3087,10 @@ index eead0f7d..eb78a955 100644
        "themeColorNord": "Nord",
        "themeColorTokyoNight": "Tokyo Night",
 diff --git a/src/pages/FloatingCardWindow.tsx b/src/pages/FloatingCardWindow.tsx
-index a6f330c4..14c167e0 100644
+index 7a9c5cd9..4d4e34ab 100644
 --- a/src/pages/FloatingCardWindow.tsx
 +++ b/src/pages/FloatingCardWindow.tsx
-@@ -153,6 +153,7 @@ const FLOATING_CARD_NO_DRAG_SELECTOR =
+@@ -160,6 +160,7 @@ const FLOATING_CARD_NO_DRAG_SELECTOR =
  type FloatingCardGeneralConfig = {
    language: string;
    theme: string;
@@ -3098,7 +3098,7 @@ index a6f330c4..14c167e0 100644
    reduced_motion_enabled: boolean;
    ui_scale?: number;
    floating_card_always_on_top?: boolean;
-@@ -740,6 +741,9 @@ export function FloatingCardWindow() {
+@@ -798,6 +799,9 @@ export function FloatingCardWindow() {
          cleanupThemeWatcher?.();
          cleanupThemeWatcher = null;
          applyTheme(config.theme);

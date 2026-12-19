@@ -1,5 +1,5 @@
 diff --git a/src-tauri/tauri.conf.json b/src-tauri/tauri.conf.json
-index fb02b663..158d314f 100644
+index e9473c1e..18b2e07c 100644
 --- a/src-tauri/tauri.conf.json
 +++ b/src-tauri/tauri.conf.json
 @@ -118,10 +118,10 @@
